@@ -10,7 +10,7 @@ const STROOM = 20, ACCU = 12;
 /** One position from a sheet, at scale k. */
 function stand(naam, i, k) {
   const [, , w, h, n, kol] = VEL[naam], r = Math.floor(i / kol);
-  return div().overflow_hidden().w(w * k).h(h * k).child(image(`${B}vel-${naam}.webp`).absolute().left(-(i % kol) * w * k).top(-r * h * k).w(kol * w * k).h(Math.ceil(n / kol) * h * k));
+  return div().overflow_hidden().w(w * k).h(h * k).child(image(`${B}vel-${naam}${naam === "vlam" || licht() === "dag" ? "" : "-" + licht()}.webp`).absolute().left(-(i % kol) * w * k).top(-r * h * k).w(kol * w * k).h(Math.ceil(n / kol) * h * k));
 }
 const VH = 60;
 import { leesContext } from "./context.js";
