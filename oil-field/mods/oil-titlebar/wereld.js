@@ -70,7 +70,7 @@ export async function achtergrond() {
   // During a take-off or landing the flight itself says when the photo changes.
   if (G.wisselOp && Date.now() < G.wisselOp) return;
   const l = licht(), s = nu()?.status;
-  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(hier()?.id)}-${l}.jpg`) : `oil-${land(hier()?.id)}-${l}.jpg`);
+  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(hier()?.id)}-${l}.jpg`) : `field-${land(hier()?.id)}-${l}.jpg`);
   if (root.background?.image === wil) return;
   bezig = true;
   try { await exec("env", ["HERDR_APP_HOME=" + appHome(), "herdr-app", "do", "layout.set", JSON.stringify({ layout: { ...root, background: { image: wil, fit: "cover" } } })]); } finally { bezig = false; }
