@@ -11,6 +11,7 @@ function kolom() { const id = isPin() ? "pin-" + props().terminal : "main"; cons
 export default class Kop extends View {
   init(_p, cx) {
     this.hot = false; stroomt(this, cx, () => this.ik()?.status === "working");
+    cx.timer.every(1000, (cx) => { const v = this.vol(); if (v !== this.v) { this.v = v; cx.notify(); } });
     if (W() !== "air") return;
     const tik = (cx) => {
       const st = this.ik()?.status, L = st === "working" || st === "blocked", zicht = !stil() && win()?.visible !== false;
@@ -20,6 +21,13 @@ export default class Kop extends View {
       cx.timer.after(this.t0 ? bezig30() : L && zicht ? wacht() : 150, tik);
     };
     cx.timer.after(400, tik);
+  }
+  /** How full the context of this conversation is, 0 to 100, or null when Claude hasn't said. */
+  vol() { return G.ctx?.[this.ik()?.terminal] ?? null; }
+  /** The gauge with its needle at that number: one sheet of 21 positions. */
+  meter(naam, w, h, v) {
+    const i = Math.round(v / 5);
+    return div().id("meter").w(w).h(h).flex_none().relative().overflow_hidden().tooltip(`Context filled ${v}%`).child(image(`${B}${naam}.png`).absolute().left(-(i % 7) * 50).top(-Math.floor(i / 7) * 50).w(350).h(150));
   }
   ik() { const p = props(); return panes().find((x) => (isPin() ? x.terminal === p.terminal : x.pane === p.pane)); }
   knop(id, icoon, tip, doe) {
@@ -43,12 +51,14 @@ export default class Kop extends View {
         .child(this.knop("k-z", p.zoomed ? "unzoom" : "zoom", "Zoom", () => run("pane.zoom", { pane: p.pane }))))
       .child(this.knop("k-x", "close", "Close (keeps running)", () => vraag(pin ? { terminal: p.terminal, unpin: true } : { close: { terminal: p.terminal, tab: p.tab } })));
     const rechts = h_flex().absolute().right(8).top(air ? 4 : 8).h(30).gap(6).items_center().when(st === "blocked" || st === "done", (e) => e.child(teken(st, 1.15))).when(this.hot, (e) => e.child(knoppen));
+    const v = (this.v = this.vol());
     if (air) {
       const huis = thuis(p), lnd = land(huis), merk = livery(huis), lucht = st === "working" || st === "blocked", [i, n] = kolom(), baan = n < 2 ? "06" : "01" + (n < 3 ? "LR" : "LCR")[Math.min(i, n < 3 ? 1 : 2)];
-      const titel = h_flex().absolute().left(0).bottom(aan ? 17 : 17).h(34).max_w(360).items_center()
+      const titel = h_flex().absolute().left(0).bottom(aan ? 17 : 17).h(34).max_w(410).items_center()
         .when(aan, (e) => e.child(image(B + "vin-l.png").w(20).h(34).flex_none()).child(div().relative().h(34).flex().items_center().bg("#ffffff").min_w(0).flex_shrink_1()
           .child(div().truncate().text_size(13).font_bold().text_color(merk[1]).child(naam))).child(image(B + "vin-r.png").w(34).h(34).flex_none()))
-        .when(!aan, (e) => e.child(div().pl(16).pb(4).truncate().text_size(13).font_semibold().text_color(t.foreground).child(naam)));
+        .when(!aan, (e) => e.child(div().pl(16).pb(4).truncate().text_size(13).font_semibold().text_color(t.foreground).child(naam)))
+        .when(v !== null, (e) => e.child(div().pl(aan ? 2 : 10).pb(2).flex_none().child(this.meter("cockpit", 36, 36, v ?? 0))));
       if (p.terminal !== this.wie || this.lucht === undefined) { this.wie = p.terminal; this.lucht = lucht; this.t0 = 0; }
       else if (lucht !== this.lucht) { this.lucht = lucht; if (!stil() && win()?.visible !== false) this.t0 = Date.now(); }
       const leaf = pin ? "pin-" + p.terminal : "main", q = 112 / 240, vlucht = this.t0 ? houding(lucht, (Date.now() - this.t0) / 1000) : null;
@@ -69,7 +79,7 @@ export default class Kop extends View {
       .child(image(B + "flens-h.png").absolute().left(26).bottom(-3).w(12).h(20)).child(image(B + "flens-h.png").absolute().right(26).bottom(-3).w(12).h(20))
       .child(h_flex().absolute().left(6).top(5).gap(10).h(36).items_end()
         .child(div().h(27).px(11).mb(5).max_w(300).flex().items_center().rounded(6).when(aan, (e) => e.bg("#ffffff").shadow_sm()).child(div().truncate().text_size(13).font_weight(aan ? 700 : 600).text_color(aan ? "#2b2926" : t.foreground).child(naam)))
-        .child(image(`${B}meter-${stand}.png`).w(31).h(37).flex_none()).child(image(B + "wiel.png").size(29).flex_none())
+        .child(v === null ? image(`${B}meter-${stand}.png`).w(35).h(42).flex_none() : this.meter("druk", 35, 42, v)).child(image(B + "wiel.png").size(29).flex_none())
         .when(st === "blocked", (e) => e.child(image(B + "vlam.png").w(22).h(33).flex_none())))
       .child(rechts);
   }

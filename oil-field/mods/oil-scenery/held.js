@@ -13,6 +13,7 @@ function stand(naam, i, k) {
   return div().overflow_hidden().w(w * k).h(h * k).child(image(`${B}vel-${naam}.webp`).absolute().left(-(i % kol) * w * k).top(-r * h * k).w(kol * w * k).h(Math.ceil(n / kol) * h * k));
 }
 const VH = 60;
+import { leesContext } from "./context.js";
 import { DUUR, WISSEL, stand as houding, toestel, baan, wolk, bezig30, baanhoogte, dek, losse, dekWeg, klaar } from "./vlucht.js";
 export default class Held extends View {
   init(_p, cx) {
@@ -25,6 +26,7 @@ export default class Held extends View {
     this.i = 0; this.v = 0; 
     const voeding = async () => { try { G.fps = (await exec("pmset", ["-g", "batt"])).stdout.includes("AC Power") ? STROOM : ACCU; } catch { G.fps = ACCU; } };
     voeding(); cx.timer.every(20000, voeding);
+    leesContext(); cx.timer.every(8000, () => leesContext());
     const tik = (cx) => {
       const st = W() === "air" || stil() ? null : nu()?.status;
       // Stops only when the stroke is finished, so the pump never jumps.

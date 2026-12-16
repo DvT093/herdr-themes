@@ -29,6 +29,7 @@ Your agents pump oil. While one works, the pumpjack pumps, and dark oil flows up
 - Drag a tab from the list, or a pane header, next to another pane to split.
 - With more spaces than fit, the rail scrolls and keeps the active space in view.
 - The sidebar folds to the rail. A small pump or platform stays, with the same pipe.
+- **The pressure gauge shows how full the context is.** Hover for "Context filled 42%". Without Claude's status line files it shows the status instead.
 - The pump runs at 20 frames per second on power and 12 on battery. Nothing moves when nothing works.
 
 **Options in Settings > Look:**
