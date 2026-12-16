@@ -302,7 +302,7 @@
   }
  ],
  "background": {
-  "image": "mods/oil-scenery/backgrounds/olie-brunei-dag.jpg",
+  "image": "mods/oil-scenery/backgrounds/oil-brunei-dag.jpg",
   "fit": "cover"
  },
  "theme": "graphite",
