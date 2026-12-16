@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 36 36">
+  <defs>
+    <radialGradient id="g" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.3" stop-color="#ff4a3d" stop-opacity="0.8"/>
+      <stop offset="0.62" stop-color="#ff4a3d" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#fff"/>
+      <path transform="translate(18 17.5) scale(0.9 0.82) translate(-18 -17.5)" fill="#000" d="M6 18 C10 11.2 14 10 18 10 C22 10 26 11.2 30 18 C26 23.6 22 25 18 25 C14 25 10 23.6 6 18 Z"/>
+    </mask>
+  </defs>
+  <rect width="36" height="36" fill="url(#g)" mask="url(#m)"/>
+</svg>

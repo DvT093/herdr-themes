@@ -1,0 +1,12 @@
+{
+ "place": "none",
+ "title": "Flying Dutchman: Split panes",
+ "palette": [
+  {
+   "title": "Pin or unpin this tab beside the others (Flying Dutchman)",
+   "command": "dutchman-panes.toggle",
+   "group": "Tabs",
+   "words": "split side by side"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+Herdr themes: Oil Field and Flying Dutchman
+Copyright 2026 DvT093. Licensed under the Apache License, Version 2.0.
+
+Parts of the rail, tabs, agents, title bar, pane header and usage mods are modified copies of mods that ship
+with Herdr (https://github.com/herdrdev), Apache License 2.0. They were changed to fit these themes.
+
+Third-party material
+- Jost (oil-field): Copyright 2020 The Jost Project Authors, SIL Open Font License 1.1. License in mods/oil-scenery/fonts.
+- B612 (flying-dutchman): Copyright 2012 The B612 Project Authors, SIL Open Font License 1.1. License in mods/dutchman-scenery/fonts.
+- Emoji names: emojibase-data, MIT License.
+- Ground textures used while rendering the oil landscapes: Poly Haven, CC0.
+
+- Lettering on the aircraft was drawn into the images with Montserrat, Philosopher, Cinzel, Krona One, Michroma and Amiri
+  (SIL Open Font License 1.1), Optima and Helvetica. No font files of these are included.
+
+Pumpjacks, platforms, aircraft, airports, clouds and icons were made for these themes. The aircraft names and the sea shell
+are parodies. These themes are not affiliated with, or endorsed by, any airline or oil company.
