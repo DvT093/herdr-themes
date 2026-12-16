@@ -11,7 +11,7 @@ Your agents pump oil. While one works, the pumpjack pumps, and dark oil flows up
 - **List, 240 px:** agents grouped as Needs you, Done, Working and Idle, or the tabs of one space, on frosted glass.
 - **Scene, 230 px, under the list:** a pumpjack (Brunei, Texas, Oman, Nigeria) or an offshore platform (Netherlands, Russia), and a flag.
 - **Panes:** `#1d1b18` at 94%, a 54 px header with the title, a pressure gauge and a red valve, and a 14 px pipe left, top and right.
-- **Bottom right:** a pill with Claude usage, only when there is data.
+- **Bottom right:** a pill with Claude usage, only with the status line script from this repo.
 - **Type:** Jost for the interface. The terminal keeps your own font.
 
 ## How it behaves
@@ -29,7 +29,7 @@ Your agents pump oil. While one works, the pumpjack pumps, and dark oil flows up
 - Drag a tab from the list, or a pane header, next to another pane to split.
 - With more spaces than fit, the rail scrolls and keeps the active space in view.
 - The sidebar folds to the rail. A small pump or platform stays, with the same pipe.
-- **The pressure gauge shows how full the context is.** Hover for "Context filled 42%". Without Claude's status line files it shows the status instead.
+- **The pressure gauge shows how full the context is.** Hover for "Context filled 42%". It needs the status line script from this repo (`claude-status-line/herdr-feed.sh`, see the README); without it the gauge shows the status instead.
 - The pump runs at 20 frames per second on power and 12 on battery. Nothing moves when nothing works.
 
 **Options in Settings > Look:**

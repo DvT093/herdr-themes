@@ -11,7 +11,7 @@ Your agents are an airline. Give one work and it takes off: the runway rushes by
 - **List, 240 px:** agents grouped as Needs you, Done, Working and Idle, or the tabs of one space, on frosted glass.
 - **Scene, 230 px, under the list:** the aircraft, and a flag.
 - **Panes:** `#14202a` at 94% in a frame with round corners, with a 62 px header: the title on a white tail fin and a small aircraft above a runway. The pane you work in has a 2 px line around it in the color of its airline.
-- **Bottom right:** a pill with Claude usage, only when there is data.
+- **Bottom right:** a pill with Claude usage, only with the status line script from this repo.
 - **Type:** B612, the typeface Airbus commissioned for cockpit screens. The terminal keeps your own font.
 
 ## How it behaves
@@ -27,7 +27,7 @@ Your agents are an airline. Give one work and it takes off: the runway rushes by
 - The scene follows the conversation that has the keyboard. Each pane header uses the colors of its own space.
 - Click the flag to pick the country for this space, or for all of them when Country per space is off. Without a pick, countries go by the order of the spaces.
 - Click the emoji of the active space to change it.
-- **A cockpit gauge beside the title shows how full the context is.** Hover for "Context filled 42%". It stays away without Claude's status line files.
+- **A cockpit gauge beside the title shows how full the context is.** Hover for "Context filled 42%". It needs the status line script from this repo (`claude-status-line/herdr-feed.sh`, see the README); without it there is no gauge.
 - Runway numbers follow the number of panes: 06 for one, then 01L, 01C and 01R.
 - Drag a tab from the list, or a pane header, next to another pane to split.
 - With more spaces than fit, the rail scrolls and keeps the active space in view.

@@ -54,11 +54,30 @@ Use `oil-field` or `agent-rail` for the others. By hand: copy the folder's `layo
 
 Flying Dutchman and Oil Field have options there: one country per space or one for all, time of day, motion and Claude usage.
 
+### One extra step for the context gauge and Claude usage
+
+Claude Code only gives these numbers to its status line. **Without this step there is no context gauge in Flying Dutchman and no Claude usage, and the gauge in Oil Field only shows whether Claude works.** Everything else works without it.
+
+1. Copy [`claude-status-line/herdr-feed.sh`](claude-status-line/herdr-feed.sh) to `~/.claude/herdr-feed.sh`.
+2. Add this to `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "sh ~/.claude/herdr-feed.sh" }
+```
+
+Already have a status line? Put its command behind it and it keeps working: `sh ~/.claude/herdr-feed.sh <your command>`.
+
+Or ask your agent:
+
+> Set up claude-status-line/herdr-feed.sh from github.com/DvT093/herdr-themes as my Claude Code status line, and keep the one I have.
+
+The numbers appear after Claude's next answer. They cover Claude Code only, not other agents.
+
 Made and tested on macOS with Herdr 0.1.21.
 
 ## What the mods touch
 
-They make no network requests. They run `herdr-app` (to swap the landscape and place split panes), `pmset` (to see whether the Mac is on power, for smoother motion) and `stat`. Claude usage comes from Claude Code's local status line and session files in `~/.claude`.
+They make no network requests. They run `herdr-app` (to swap the landscape and place split panes), `pmset` (to see whether the Mac is on power, for smoother motion) and `stat`. The context gauge and Claude usage read `~/.claude/sessions`, which Claude Code writes, and `~/.claude/statusline`, which the script above writes.
 
 ## License
 

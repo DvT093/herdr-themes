@@ -31,7 +31,7 @@ All your spaces as emoji in one slim rail, with an eye on top that watches your 
 ## Watch out
 
 - The arrangement of split panes is shared with every layout that uses the same split mods, under `pins.tree` in `shared.json`.
-- Claude usage reads the files Claude Code's status line writes to `~/.claude/statusline`. Without them the section stays empty.
+- Claude usage needs the status line script from this repo (`claude-status-line/herdr-feed.sh`, see the README). Without it the section stays empty.
 - Emoji are kept per space under `space.emoji` in `shared.json`, so they are the same in Oil Field and Flying Dutchman.
 - Tested on macOS only.
 
