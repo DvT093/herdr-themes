@@ -1,0 +1,12 @@
+{
+ "place": "none",
+ "title": "Agent Rail: Split panes",
+ "palette": [
+  {
+   "title": "Pin or unpin this tab beside the others (Agent Rail)",
+   "command": "agentrail-panes.toggle",
+   "group": "Tabs",
+   "words": "split side by side"
+  }
+ ]
+}

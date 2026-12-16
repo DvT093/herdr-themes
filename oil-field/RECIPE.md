@@ -1,6 +1,6 @@
 # Oil Field
 
-The whole window is an oil field. Each conversation is a glass pane with a steel pipe around it. When the agent works, the pumpjack pumps and dark oil flows out of the well, through the pipe and around the conversation. When it needs you, the pump stops and a flare burns. Every space has its own country.
+Your agents pump oil. While one works, the pumpjack pumps, and dark oil flows up the well and through a steel pipe around its conversation. An empty pipe means nobody is working there; a burning flare means your agent needs you. Six countries, each with its own landscape: pumpjacks in Brunei, Texas, Oman and Nigeria, offshore platforms in the Netherlands and Russia. Day turns to evening and night with the clock.
 
 ![Oil Field](preview.png)
 
@@ -27,6 +27,7 @@ The whole window is an oil field. Each conversation is a glass pane with a steel
 - Click the flag to pick the country for this space, or for all of them when Country per space is off. Without a pick, countries go by the order of the spaces.
 - Click the emoji of the active space to change it.
 - Drag a tab from the list, or a pane header, next to another pane to split.
+- With more spaces than fit, the rail scrolls and keeps the active space in view.
 - The sidebar folds to the rail. A small pump or platform stays, with the same pipe.
 - The pump runs at 20 frames per second on power and 12 on battery. Nothing moves when nothing works.
 

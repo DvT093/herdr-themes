@@ -2,8 +2,8 @@
 // The sidebar stack next to it shows what the rail picks: all agents, or the
 // picked space's tabs (stack "side-stack": child "agents" or "space-tabs").
 import { View, div, svg, image } from "gpui-kit";
-import { v_flex } from "gpui-base";
-import { theme, teken, land, W, B, MERK, VLAK, pijl } from "./wereld.js";
+import { v_flex, ScrollHandle } from "gpui-base";
+import { theme, teken, land, W, B, MERK, VLAK, pijl, keuze } from "./wereld.js";
 import { Radar } from "./radar.js";
 import { spaces, agents, panes, run, hc, notify, openOverlay, shared, setShared, layout, window, settings } from "herdr";
 
@@ -205,6 +205,9 @@ async function moveTab(drag, toSpace) {
 export default class Rail extends View {
   init(_p, cx) {
     this.pressed = null;
+    this.scroll = ScrollHandle.new();
+    // Keep the active space in view when it changes.
+    cx.timer.every(400, () => { const i = spaces().findIndex((w) => w.active); if (i >= 0 && i !== this.shown) { this.shown = i; this.scroll.scroll_to_item(i); } });
     this.over = null;
     this.look = { x: 0, y: 0 };
     this.homeHover = false;
@@ -294,7 +297,7 @@ export default class Rail extends View {
         // Only on the second click: once the space is picked in the rail (its tabs showing).
         .when(on && !narrow(), (el) => el.tooltip(emoji ? "Change emoji" : "Pick an emoji").on_mouse_down("left", pickEmoji).hover((s) => s.opacity(0.75)))
         .child(W() === "air"
-          ? div().relative().w(50).h(43).child(image(`${B}staart-${land(w.id)}.png`).absolute().left(0).top(0).w(50).h(43)).child(div().absolute().left(16).top(13).text_size(16).child(emoji ?? icon))
+          ? div().relative().w(50).h(43).child(image(`${B}staart-${land(w.id)}.png`).absolute().left(0).top(0).w(50).h(43)).when(keuze("space_emoji") !== false, (e) => e.child(div().absolute().left(16).top(13).text_size(16).child(emoji ?? icon)))
           : div().relative().w(50).h(42).child(image(B + "tank.png").absolute().left(0).top(0).w(50).h(42)).child(div().absolute().left(15).top(13).text_size(16).child(emoji ?? icon))))
       .when(speaks, (el) => el.child(div().absolute().top(-3).right(-2).child(teken(w.status, 0.82, land(w.id)))))
       // How many tabs the space holds: small, on the right, vertically centred.
@@ -367,7 +370,9 @@ export default class Rail extends View {
       .when(lights(), (el) => el.child(toggle))
       .child(home)
       .child(div().w(26).h(1).flex_none().bg(t.border))
-      .children(sp.map((w, i) => this.cell(w, t, i)))
-      .child(plus);
+      // More spaces than fit: the cells scroll, the cell for all agents above them stays.
+      .child(v_flex().id("rail-list").w_full().flex_1().min_h(0).overflow_y_scroll().track_scroll(this.scroll).items_center().gap(6).pt(4).pb(8)
+        .children(sp.map((w, i) => this.cell(w, t, i)))
+        .child(plus));
   }
 }

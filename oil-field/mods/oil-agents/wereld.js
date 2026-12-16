@@ -28,7 +28,7 @@ export function land(id) {
 export const kiesLand = (id, l) => (perSpace() ? setShared(KEY + "country", { ...(shared(KEY + "country") ?? {}), [id]: l }) : setShared(KEY + "everywhere", l));
 export const hier = () => spaces().find((s) => s.active);
 /** Choices from Settings > Look: per_space, time_of_day, motion and usage. */
-const keuze = (k) => layoutOptions()?.[k];
+export const keuze = (k) => layoutOptions()?.[k];
 /** dag (day), avond (evening) or nacht (night): picked in the options, else by the clock. */
 export function licht() {
   const v = { day: "dag", evening: "avond", night: "nacht" }[keuze("time_of_day")];

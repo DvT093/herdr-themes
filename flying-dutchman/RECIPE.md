@@ -1,6 +1,6 @@
 # Flying Dutchman
 
-Your agents are an airline. An idle conversation stands at the gate. Give it work and the aircraft takes off and flies above the clouds; when it's done, it lands. **Pick a country with the flag: nine aircraft liveries, each with its own airport.** They are the Netherlands, the United Kingdom, Germany, the UAE, Qatar, Japan, Singapore, Russia and Brunei. The names on the aircraft are Herdr jokes: HERDR AIRWAYS, Herdrhansa, HERDRFLOT.
+Your agents are an airline. Give one work and it takes off: the runway rushes by, the nose comes up, and it floats above drifting clouds until the job is done. Then it lands, with a puff of smoke from the tires. **Dutch by name, international by fleet:** nine airlines from nine countries, each with its own aircraft and airport. Fly HERDR AIRWAYS from the green hills, Herdrhansa from the Alps, Herdrates from the desert or HERDR AIR LINES past Mount Fuji. Every space gets its own country, and a click on the flag picks another.
 
 ![Flying Dutchman](preview.png)
 
@@ -29,6 +29,7 @@ Your agents are an airline. An idle conversation stands at the gate. Give it wor
 - Click the emoji of the active space to change it.
 - Runway numbers follow the number of panes: 06 for one, then 01L, 01C and 01R.
 - Drag a tab from the list, or a pane header, next to another pane to split.
+- With more spaces than fit, the rail scrolls and keeps the active space in view.
 - The sidebar folds to the rail.
 
 **Options in Settings > Look:**
@@ -36,6 +37,7 @@ Your agents are an airline. An idle conversation stands at the gate. Give it wor
 | Option | Choices |
 |---|---|
 | Country per space | on (default): every space has its own country; off: one country for all, and the flag picks it everywhere |
+| Space emoji | on (default) or off, for bare tail fins |
 | Time of day | Auto (default, follows the clock), Day, Evening, Night |
 | Motion | Auto (default: 20 frames per second on power, 12 on battery), Smooth (always 20), Saver (6), Off |
 | Claude usage | on (default) or off |

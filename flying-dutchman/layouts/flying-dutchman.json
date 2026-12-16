@@ -366,6 +366,12 @@
    "description": "Off uses one country for every space.",
    "default": true
   },
+  "space_emoji": {
+   "kind": "switch",
+   "label": "Space emoji",
+   "description": "Off shows the bare tail fins.",
+   "default": true
+  },
   "time_of_day": {
    "kind": "choice",
    "label": "Time of day",

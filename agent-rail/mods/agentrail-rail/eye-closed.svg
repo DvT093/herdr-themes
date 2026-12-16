@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="68" viewBox="0 0 26 17">
+  <!-- Closed eye in the open eye's language: the same almond, now covered by the lid
+       (skin with a shadow under the brow edge), the closed seam low in the almond,
+       lashes hanging from it. Full colour, drawn with image(). -->
+  <defs>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9c3b8"/>
+      <stop offset="0.45" stop-color="#ead9cf"/>
+      <stop offset="1" stop-color="#dcc2b5"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4740" stop-opacity="0.28"/>
+      <stop offset="0.4" stop-color="#5a4740" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M1 9 C5 2.2 9 1 13 1 C17 1 21 2.2 25 9 C21 14.6 17 16 13 16 C9 16 5 14.6 1 9 Z" fill="url(#lid)"/>
+  <path d="M1 9 C5 2.2 9 1 13 1 C17 1 21 2.2 25 9 C21 14.6 17 16 13 16 C9 16 5 14.6 1 9 Z" fill="url(#sh)"/>
+  <path d="M1 9 C5 2.2 9 1 13 1 C17 1 21 2.2 25 9" fill="none" stroke="#6e5a52" stroke-opacity="0.55" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M2.4 10.2 C6.5 13.9 19.5 13.9 23.6 10.2" fill="none" stroke="#2a3338" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M4.60 11.54 L3.54 12.89 M6.42 12.17 L5.57 13.78 M8.49 12.62 L7.88 14.44 M10.70 12.89 L10.39 14.84 M13.00 12.98 L13.00 14.98 M15.30 12.89 L15.61 14.84 M17.51 12.62 L18.12 14.44 M19.58 12.17 L20.43 13.78 M21.40 11.54 L22.46 12.89" fill="none" stroke="#2a3338" stroke-width="0.6" stroke-linecap="round"/>
+  <path d="M3 10.4 C7 15 19 15 23 10.4" fill="none" stroke="#7c8a90" stroke-opacity="0.35" stroke-width="0.6" stroke-linecap="round"/>
+</svg>
