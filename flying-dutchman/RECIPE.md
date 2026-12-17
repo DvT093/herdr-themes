@@ -7,7 +7,7 @@ Your agents are an airline. Give one work and it takes off: the runway rushes by
 ## What you see
 
 - **Background:** the airport of the space's country, or the sky above the clouds while the open conversation works. Tulip fields, hills, the Alps, desert skylines, Mount Fuji with blossom, a tropical city, onion domes in the snow, or a mosque with a golden dome. Day, evening from 17:00, night from 21:00 to 07:00, or fixed in the options.
-- **Rail, 60 px:** a sweeping radar for all agents, then one tail fin per space in its country's colors, with the space's emoji, its number of tabs and its status. The picked one is white with an arrow to the list.
+- **Rail, 60 px:** a sweeping radar for all agents, then one tail fin per space in its country's colors, with its number of tabs and its status. The picked one is white with an arrow to the list.
 - **List, 240 px:** agents grouped as Needs you, Done, Working and Idle, or the tabs of one space, on frosted glass.
 - **Scene, 230 px, under the list:** the aircraft, and a flag.
 - **Panes:** `#14202a` at 94% in a frame with round corners, with a 62 px header: the title on a white tail fin and a small aircraft above a runway. The pane you work in has a 2 px line around it in the color of its airline.
@@ -38,7 +38,7 @@ Your agents are an airline. Give one work and it takes off: the runway rushes by
 | Option | Choices |
 |---|---|
 | Country per space | on (default): every space has its own country; off: one country for all, and the flag picks it everywhere |
-| Space emoji | on (default) or off, for bare tail fins |
+| Space emoji | off (default) or on, to show the emoji of a space on its tail fin |
 | Time of day | Auto (default, follows the clock), Day, Evening, Night |
 | Motion | Auto (default: 20 frames per second on power, 12 on battery), Smooth (always 20), Saver (6), Off |
 | Claude usage | on (default) or off |

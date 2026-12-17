@@ -111,6 +111,8 @@ export function inPaneel(leaf) {
   const tab = spaces().find((s) => s.active)?.tabs?.find((t) => t.active)?.id, p = panes().filter((x) => x.tab === tab);
   return p.find((x) => x.focused) ?? p.find((x) => x.status === "working") ?? p[0];
 }
+/** Whether a pane starts at the left edge of its frame. With a split in one tab only the first one does. */
+export function vooraan(p) { return Boolean(p) && (p.zoomed || (panes().find((x) => x.tab === p.tab)?.pane ?? p.pane) === p.pane); }
 /** The space a pane lives in, and whether a pane has the keyboard. */
 export const thuis = (p) => spaces().find((s) => (s.tabs ?? []).some((x) => x.id === p?.tab))?.id ?? hier()?.id;
 /** The space of the conversation you work in. With panes side by side that can be another one than the space open in the sidebar; landscape, flag and aircraft follow it. */

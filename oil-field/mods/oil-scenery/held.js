@@ -14,7 +14,7 @@ function stand(naam, i, k) {
 }
 const VH = 60;
 import { leesContext } from "./context.js";
-import { DUUR, WISSEL, stand as houding, toestel, baan, wolk, bezig30, baanhoogte, dek, losse, dekWeg, klaar } from "./vlucht.js";
+import { DUUR, WISSEL, stand as houding, toestel, baan, wolk, bezig30, baanhoogte, dek, losse, dekWeg, klaar, lampen } from "./vlucht.js";
 export default class Held extends View {
   init(_p, cx) {
     if (props()?.kies) return;
@@ -89,14 +89,14 @@ export default class Held extends View {
         G.begin = this.breed;
         const dw = dekWeg(L, t);
         return vak.when(dw < 1, (e) => e.child(losse(dw))).child(wolk(L, t, L ? 2.5 : 0, L ? 3.9 : 1, this.breed, 190, 60) ?? div()).child(baan(s, H))
-          .child(div().absolute().left(links + s.x * 18 * q).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(hoog).w(w).h(h).child(toestel(lnd, s, w))))
+          .child(div().absolute().left(links + s.x * 18 * q).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(hoog).w(w).h(h).child(toestel(lnd, s, w)).children(lampen(w, s.hoek))))
           .children(s.rook > 0 && s.rook < 1.1 ? [0, 1, 2, 3, 4, 5, 6].map((i) => { const r = s.rook - i * 0.07; if (r <= 0) return div(); const m = (4 + r * 17) * q; return div().absolute().left(links + (124 - i * 5 - r * 95) * q).bottom((14 + r * 16 + (i % 3) * 2) * q).size(m).rounded(m / 2).bg("#fffdf6").opacity(Math.max(0, 0.42 - r * 0.45)); }) : [])
           .child(wolk(L, t, L ? 2.9 : 0.1, L ? 4.5 : 1.2, this.breed, 130, 120) ?? div()).when(dw < 1, (e) => e.child(dek(dw))).child(knop);
       }
       const deining = L && !stil() ? Math.sin(Date.now() / 900) * 1.6 + 1.6 : 0;
       G.begin = this.breed;
       return vak.child(klaar(lnd)).when(L, (e) => e.child(losse())).child(div().absolute().left(links).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(L ? deining : 58).w(w).h(h)
-        .child(image(B + (L ? "jet-lucht-" : "jet-grond-") + lnd + ".png").w(w).h(h)))).when(L, (e) => e.child(dek())).child(knop);
+        .child(image(B + (L ? "vliegtuig-lucht-" : "vliegtuig-grond-") + lnd + ".png").w(w).h(h)).children(L ? lampen(w) : []))).when(L, (e) => e.child(dek())).child(knop);
     }
     this.decor();
     const vol = st && st !== "idle" ? "vol" : "leeg", l = land(voor()), zee = l === "nederland" || l === "rusland", k = smal ? 0.3 : Math.min(0.98, (this.breed - 8) / 330), VK = 1.5 * k, w = 420 * k, h = 230 * k;

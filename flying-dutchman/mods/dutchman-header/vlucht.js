@@ -21,15 +21,25 @@ export function stand(op, t) {
     weg: 1700 * Math.min(t, 2.3) + 1700 * (r - r * r / 4.2), baan: kf(t, [[3.7, 1], [4.5, 0]]), zak: kf(t, [[0.45, 1], [1, 0]]), rook: t - 2.25 };
 }
 /** Loads everything a flight needs ahead of time, so no frame is ever empty and the photo never flashes dark. */
-export const klaar = (land) => div().absolute().left(0).bottom(0).size(1).overflow_hidden().opacity(0.01).child(image(`${B}jet-standen-${land}.png`).absolute().left(0).top(0).w(1500).h(750)).child(image(B + "strepen.png").absolute().left(0).top(0).w(2496).h(58))
-  .children([`jet-lucht-${land}`, `jet-grond-${land}`, "wolkje", `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
+export const klaar = (land) => div().absolute().left(0).bottom(0).size(1).overflow_hidden().opacity(0.01).child(image(`${B}vliegtuig-standen-${land}.png`).absolute().left(0).top(0).w(1500).h(750)).child(image(B + "strepen.png").absolute().left(0).top(0).w(2496).h(58))
+  .children([`vliegtuig-lucht-${land}`, `vliegtuig-grond-${land}`, "wolkje", `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
   .children([`lucht-${licht()}`, `veld-${land}-${licht()}${vorm()}`].map((n) => image(`${BG}${n}.jpg`).absolute().left(0).top(0).w(1392).h(900)));
 /** When the photo may be swapped, in seconds. */
 export const WISSEL = { op: 2.4, neer: 0.75 };
+const hoekNr = (h) => HOEK.reduce((b, x, n) => (Math.abs(x - h) < Math.abs(HOEK[b] - h) ? n : b), 0);
+// The white strobes of a real airliner, on the wingtip and the tail: one short flash, from engine start to parking. In between there is nothing to see.
+const LAMP = [[59, 44.6, 26], [11, 43.4, 22]];
+/** The strobes when they flash right now, for an aircraft of width w with its nose at an angle. */
+export function lampen(w, hoek = 0) {
+  const p = Date.now() % 1300;
+  if (stil() || p > 100) return [];
+  const q = w / 240, a = (HOEK[hoekNr(hoek)] * Math.PI) / 180, ox = 117.7, oy = 75.2;
+  return LAMP.map(([x, y, m]) => { const dx = 6 + x * 0.95 - ox, dy = 10 + y * 0.95 - oy; return image(B + "lamp-wit.png").absolute().left((ox + dx * Math.cos(a) - dy * Math.sin(a) - m / 2) * q).top((oy + dx * Math.sin(a) + dy * Math.cos(a) - m / 2) * q).size(m * q); });
+}
 /** The aircraft at one angle; w is the width the still image would have. */
 export function toestel(land, s, w) {
-  const q = w / 240, i = HOEK.reduce((b, h, n) => (Math.abs(h - s.hoek) < Math.abs(HOEK[b] - s.hoek) ? n : b), 0) + s.wiel * 10, cw = 250 * q, ch = 150 * q;
-  return div().absolute().left(-5 * q).top(-30 * q).w(cw).h(ch).overflow_hidden().child(image(`${B}jet-standen-${land}.png`).absolute().left(-(i % 6) * cw).top(-Math.floor(i / 6) * ch).w(6 * cw).h(5 * ch));
+  const q = w / 240, i = hoekNr(s.hoek) + s.wiel * 10, cw = 250 * q, ch = 150 * q;
+  return div().absolute().left(-5 * q).top(-30 * q).w(cw).h(ch).overflow_hidden().child(image(`${B}vliegtuig-standen-${land}.png`).absolute().left(-(i % 6) * cw).top(-Math.floor(i / 6) * ch).w(6 * cw).h(5 * ch));
 }
 const PER = 104;
 /** The rushing runway: the photo's own colors smeared out, with stripes flying by. x0 = where this piece starts. */

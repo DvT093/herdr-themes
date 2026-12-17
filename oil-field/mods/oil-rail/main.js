@@ -264,7 +264,7 @@ export default class Rail extends View {
         // Only on the second click: once the space is picked in the rail (its tabs showing).
         .when(on && !narrow(), (el) => el.tooltip(emoji ? "Change emoji" : "Pick an emoji").on_mouse_down("left", pickEmoji).hover((s) => s.opacity(0.75)))
         .child(W() === "air"
-          ? div().relative().w(50).h(43).child(image(`${B}staart-${land(w.id)}.png`).absolute().left(0).top(0).w(50).h(43)).when(keuze("space_emoji") !== false, (e) => e.child(div().absolute().left(16).top(13).text_size(16).child(emoji ?? icon)))
+          ? div().relative().w(50).h(43).child(image(`${B}staart-${land(w.id)}.png`).absolute().left(0).top(0).w(50).h(43)).when(keuze("space_emoji") === true, (e) => e.child(div().absolute().left(16).top(13).text_size(16).child(emoji ?? icon)))
           : div().relative().w(50).h(42).child(image(B + "tank.png").absolute().left(0).top(0).w(50).h(42)).child(div().absolute().left(15).top(13).text_size(16).child(emoji ?? icon))))
       .when(speaks, (el) => el.child(div().absolute().top(-3).right(-2).child(teken(w.status, 0.82, land(w.id)))))
       // How many tabs the space holds: small, on the right, vertically centred.

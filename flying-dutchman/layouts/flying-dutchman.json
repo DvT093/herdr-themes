@@ -369,8 +369,8 @@
   "space_emoji": {
    "kind": "switch",
    "label": "Space emoji",
-   "description": "Off shows the bare tail fins.",
-   "default": true
+   "description": "Shows the emoji of a space on its tail fin.",
+   "default": false
   },
   "time_of_day": {
    "kind": "choice",
