@@ -92,6 +92,7 @@ export default class TabPins extends View {
     this.role = props()?.role ?? "probe";
     this.hovered = false;
     this.zoneKey = null;
+    if (this.role === "layer") cx.timer.every(400, () => { if (!shared("pins.drag")) closeOverlay(props().overlay); });
     if (this.role !== "probe" || checking()) return;
     this.name = shared("layout"); // a copy on its way out must not save another layout's tree
     this.hidden = {};

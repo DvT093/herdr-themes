@@ -2,7 +2,7 @@
 // A pane can't be rounded itself over a landscape, so three blocks around it (left, right, bottom) each show their part of one rounded box.
 import { View, div, image } from "gpui-kit";
 import { props } from "herdr";
-import { B, G, livery, inPaneel, thuis, aan } from "./wereld.js";
+import { maat, B, G, livery, inPaneel, thuis, aan } from "./wereld.js";
 const TOP = 43, R = 11;
 export default class Kader extends View {
   // The corners of the runway go dark when the header above has left the ground.
@@ -11,7 +11,7 @@ export default class Kader extends View {
   render() {
     const { kant, leaf } = props(), p = inPaneel(leaf), lucht = this.l = this.hoog();
     const doos = () => div().absolute().rounded(R).bg("#14202af0").border(2).border_color(aan(leaf) ? livery(thuis(p))[0] : "#00000000").overflow_hidden();
-    const r = div().id("kader-" + kant).size_full().relative().overflow_hidden().on_size_change((s) => { if (kant === "l") (G.kader ??= {})[leaf] = s.height; });
+    const r = div().id("kader-" + kant).size_full().relative().overflow_hidden().on_size_change((s) => { if (kant === "l") (G.kader ??= {})[leaf] = maat(s.height); });
     if (kant === "o") return r.child(doos().left(0).right(0).bottom(0).h(60));
     const links = kant === "l", d = doos().top(TOP).bottom(-40).w(80), kop = div().absolute().top(0).left(0).w(80).h(17).overflow_hidden();
     return r.child((links ? d.left(0) : d.right(0)).child(lucht ? kop : kop.child(image(B + "baan-01R.png").absolute().left(-900).top(-1).w(1800).h(18))));

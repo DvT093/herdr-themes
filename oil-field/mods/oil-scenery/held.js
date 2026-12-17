@@ -3,7 +3,7 @@
 import { View, div, image } from "gpui-kit";
 import { props, window, run, openOverlay, setShared, shared, exec, settings } from "herdr";
 import { h_flex, v_flex } from "gpui-base";
-import { B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, licht, nu, stil, theme, achtergrond, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
+import { maat, B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, licht, nu, stil, theme, achtergrond, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
 import { VEL } from "./vel.js";
 // Frames per second when Motion is Auto: smooth on power, frugal on battery.
 const STROOM = 20, ACCU = 12;
@@ -23,7 +23,7 @@ export default class Held extends View {
     const loop = () => { if (!perSpace() && !shared(KEY + "everywhere") && hier()) kiesLand(null, land(hier().id)); achtergrond(); };
     cx.timer.after(400, loop);
     cx.timer.every(1500, loop);
-    this.i = 0; this.v = 0; 
+    this.i = 0; this.v = 0;
     const voeding = async () => { try { G.fps = (await exec("pmset", ["-g", "batt"])).stdout.includes("AC Power") ? STROOM : ACCU; } catch { G.fps = ACCU; } };
     voeding(); cx.timer.every(20000, voeding);
     leesContext(); cx.timer.every(8000, () => leesContext());
@@ -62,7 +62,7 @@ export default class Held extends View {
   render() {
     if (props()?.kies) return this.kiezer();
     const air = W() === "air", a = nu(), st = a?.status, smal = this.breed < 150, t = theme();
-    const vak = div().id("held").size_full().relative().overflow_hidden().on_size_change((s, cx) => { const b = Math.round(s.width); if (b !== this.breed) { this.breed = b; cx.notify(); } });
+    const vak = div().id("held").size_full().relative().overflow_hidden().on_size_change((s, cx) => { const b = Math.round(maat(s.width)); if (b !== this.breed) { this.breed = b; cx.notify(); } });
     const vlag = LANDEN.find((x) => x[0] === land(hier()?.id));
     // The flag picks the country. A click doesn't know where it was, the mouse button does. Place is in window pixels; the menu's size scales with the zoom.
     const knop = h_flex().id("land").absolute().left(smal ? (air ? 22 : 30) : 3).bottom(smal && air ? 112 : 4).h(28).px(smal ? 6 : 4).gap(7).rounded(8).items_center().cursor_pointer().hover((e) => e.bg("#ffffffe0"))

@@ -2,7 +2,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, spaces, props, run, home, layout, shared, setShared, focused, window as win } from "herdr";
-import { B, W, land, thuis, livery, theme, teken, G, stroomt, golfH, stil, wacht } from "./wereld.js";
+import { maat, B, W, land, thuis, livery, theme, teken, G, stroomt, golfH, stil, wacht } from "./wereld.js";
 import { DUUR, stand as houding, toestel, baan as razend, bezig30 } from "./vlucht.js";
 const isPin = () => props()?.role === "pin";
 const vraag = (r) => setShared("pins.request", { ...r, seq: Math.random() });
@@ -42,7 +42,7 @@ export default class Kop extends View {
     const tab = spaces().flatMap((s) => s.tabs ?? []).find((x) => x.id === p.tab)?.name;
     const naam = !auto(tab) ? tab : p.name || p.title || p.program?.name || "shell";
     const vast = pin || JSON.stringify(layout() ?? {}).includes(`"pin-${p.terminal}"`);
-    const r = div().id("kop-" + (p.pane ?? p.terminal)).relative().size_full().overflow_hidden().on_size_change((s, cx) => { if (s.width !== this.br) { this.br = s.width; cx.notify(); } G.breed[pin ? "pin-" + p.terminal : "main"] = s.width; })
+    const r = div().id("kop-" + (p.pane ?? p.terminal)).relative().size_full().overflow_hidden().on_size_change((s, cx) => { const w = maat(s.width); if (w !== this.br) { this.br = w; cx.notify(); } G.breed[pin ? "pin-" + p.terminal : "main"] = w; })
       .on_mouse_down("left", () => setShared("pins.drag", { terminal: p.terminal, leaf: pin ? "pin-" + p.terminal : "main", name: naam }))
       .on_hover((h, cx) => { this.hot = h; cx.notify(); }).on_click(() => run("pane.focus", pin ? { terminal: p.terminal } : { pane: p.pane }));
     const knoppen = h_flex().gap(1).items_center()
@@ -51,11 +51,11 @@ export default class Kop extends View {
         .child(this.knop("k-z", p.zoomed ? "unzoom" : "zoom", "Zoom", () => run("pane.zoom", { pane: p.pane }))))
       .child(this.knop("k-x", "close", "Close (keeps running)", () => vraag(pin ? { terminal: p.terminal, unpin: true } : { close: { terminal: p.terminal, tab: p.tab } })));
     const v = (this.v = this.vol());
-    const rechts = h_flex().absolute().right(8).top(air ? 4 : 8).h(30).gap(6).items_center().when(st === "blocked" || st === "done", (e) => e.child(teken(st, 1.15))).when(this.hot, (e) => e.child(knoppen)).when(air && v !== null, (e) => e.child(this.meter("cockpit", 36, 36, v ?? 0)));
+    const rechts = h_flex().absolute().right(8).top(air ? 4 : 8).h(30).gap(6).items_center().when(st === "blocked" || st === "done", (e) => e.child(teken(st, 1.15))).when(this.hot, (e) => e.child(knoppen)).when(air && v !== null, (e) => e.child(this.meter("fuel", 44, 32, v ?? 0)));
     if (air) {
       const huis = thuis(p), lnd = land(huis), merk = livery(huis), lucht = st === "working" || st === "blocked", [i, n] = kolom(), baan = n < 2 ? "06" : "01" + (n < 3 ? "LR" : "LCR")[Math.min(i, n < 3 ? 1 : 2)];
       // The aircraft flies at 46%, makes way for a long title and never reaches the gauge. In a narrow pane the title gives in.
-      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - (v === null ? 12 : 58)));
+      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - (v === null ? 12 : 64)));
       const titel = h_flex().absolute().left(0).bottom(aan ? 17 : 17).h(34).max_w(links).items_center()
         .when(aan, (e) => e.child(image(B + "vin-l.png").w(20).h(34).flex_none()).child(div().relative().h(34).flex().items_center().bg("#ffffff").min_w(0).flex_shrink_1()
           .child(div().truncate().text_size(13).font_bold().text_color(merk[1]).child(naam))).child(image(B + "vin-r.png").w(34).h(34).flex_none()))

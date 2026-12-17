@@ -2,7 +2,7 @@
 // The photo behind the window can't move either. During the run a rushing strip covers its runway, and the photo is swapped when the ground is out of sight.
 import { div, image } from "gpui-kit";
 import { window as win } from "herdr";
-import { B, BG, G, licht, stil, wacht, zuinig } from "./wereld.js";
+import { zoom, B, BG, G, licht, stil, wacht, zuinig } from "./wereld.js";
 export const DUUR = 4600;
 const HOEK = [4, 2, 0, -1.5, -3, -5, -7, -9, -11, -13];
 const glad = (x) => x * x * (3 - 2 * x);
@@ -49,7 +49,7 @@ export const bezig30 = () => { const s = zuinig() ? 66.6 : 33.3, w = s - (Date.n
 /** Height of the runway in the photo, which covers the window like a background-size: cover. */
 export function baanhoogte() { const H = Math.max(0, ...Object.values(G.kader ?? {})) + 42; return H < 400 ? 54 : 58 * Math.max(H / 900, ((G.begin ?? 300) + (G.onder ?? 600) + 320) / 1392); }
 /** The cloud deck under the aircraft, and loose clouds behind it: two strips that drift at their own speed. x0 = where this piece starts, so the deck runs on under the panes. */
-const trek = (naam, snel, h, x0) => { const p = h * 10, o = ((stil() ? 0 : Date.now() / 1000) * snel + x0) % p; return Array.from({ length: 3 }, (_, i) => image(`${B}${naam}-${licht()}.png`).absolute().left(i * p - o).top(0).w(p + 1).h(h)); };
+const trek = (naam, snel, h, x0) => { const p = h * 10, q = zoom() * 2, o = Math.round((((stil() ? 0 : Date.now() / 1000) * snel + x0) % p) * q) / q; return Array.from({ length: 3 }, (_, i) => image(`${B}${naam}-${licht()}.png`).absolute().left(i * p - o).top(0).w(p + 1).h(h + 0.1)); };
 export const dek = (zak = 0, x0 = 0) => div().absolute().left(0).right(0).bottom(-36 - zak * 90).h(120).overflow_hidden().children(trek("dek", 46, 120, x0));
 export const losse = (zak = 0) => div().absolute().left(0).right(0).top(4 + zak * 70).h(64).overflow_hidden().opacity(0.9 * (1 - zak)).children(trek("losse", 17, 64, 0));
 /** How far the clouds are out of sight at t seconds of a take-off or landing. */

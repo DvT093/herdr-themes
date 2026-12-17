@@ -1,6 +1,9 @@
 // Shared by all mods of this theme: which country, which light, colors and images.
 import { div, image } from "gpui-kit";
-import { theme as base, shared, setShared, props, agents, focused, panes, spaces, layout, layoutOptions, exec, appHome } from "herdr";
+import { theme as base, shared, setShared, props, agents, focused, panes, spaces, layout, layoutOptions, exec, appHome, settings } from "herdr";
+/** on_size_change reports window pixels; everything we draw is scaled by the zoom. */
+export const zoom = () => Number(settings()?.zoom) || 1;
+export const maat = (n) => n / zoom();
 export const B = "mods/oil-scenery/beeld/", BG = "mods/oil-scenery/backgrounds/";
 // Filled in by the build: "oil" or "air".
 export const W = () => "oil";
