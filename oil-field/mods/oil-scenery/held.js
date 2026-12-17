@@ -3,7 +3,7 @@
 import { View, div, image } from "gpui-kit";
 import { props, window, run, openOverlay, setShared, shared, exec, settings } from "herdr";
 import { h_flex, v_flex } from "gpui-base";
-import { maat, B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, licht, nu, stil, theme, achtergrond, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
+import { maat, B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, voor, licht, nu, stil, theme, achtergrond, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
 import { VEL } from "./vel.js";
 // Frames per second when Motion is Auto: smooth on power, frugal on battery.
 const STROOM = 20, ACCU = 12;
@@ -50,12 +50,17 @@ export default class Held extends View {
       cx.timer.after(400, vlieg);
     }
   }
+  /** The landscape changes in the same moment as the aircraft or pump, not at the next look. */
+  decor() {
+    const wil = [land(voor()), nu()?.status, licht()].join();
+    if (wil !== this.wil) { this.wil = wil; achtergrond(); }
+  }
   kiezer() {
-    const air = W() === "air", t = theme(), s = hier(), nuLand = land(s?.id);
+    const air = W() === "air", t = theme(), space = props().kies, nuLand = land(space);
     return v_flex().size_full().p(5).rounded(9).bg(t.popover).text_size(13)
       .child(div().px(8).pt(5).pb(6).text_size(11.5).font_semibold().text_color(t.muted).child(air ? "Airline" : "Oil field"))
       .children(LANDEN.map(([id, naam, vlag]) => h_flex().id("land-" + id).h(32).px(8).gap(11).rounded(7).items_center().cursor_pointer().hover((e) => e.bg(t.hover))
-        .on_click(() => { kiesLand(s.id, id); run("overlay.close", { id: props().overlay }); })
+        .on_click(() => { kiesLand(space, id); run("overlay.close", { id: props().overlay }); })
         .child(div().text_size(18).child(vlag)).child(div().flex_1().font_medium().text_color(t.foreground).child(naam))
         .when(id === nuLand, (e) => e.child(div().text_color(t.foreground).child("✓")))));
   }
@@ -63,20 +68,21 @@ export default class Held extends View {
     if (props()?.kies) return this.kiezer();
     const air = W() === "air", a = nu(), st = a?.status, smal = this.breed < 150, t = theme();
     const vak = div().id("held").size_full().relative().overflow_hidden().on_size_change((s, cx) => { const b = Math.round(maat(s.width)); if (b !== this.breed) { this.breed = b; cx.notify(); } });
-    const vlag = LANDEN.find((x) => x[0] === land(hier()?.id));
+    const vlag = LANDEN.find((x) => x[0] === land(voor()));
     // The flag picks the country. A click doesn't know where it was, the mouse button does. Place is in window pixels; the menu's size scales with the zoom.
     const knop = h_flex().id("land").absolute().left(smal ? (air ? 22 : 30) : 3).bottom(smal && air ? 112 : 4).h(28).px(smal ? 6 : 4).gap(7).rounded(8).items_center().cursor_pointer().hover((e) => e.bg("#ffffffe0"))
         .tooltip(vlag[1])
         .on_mouse_down("left", (e) => { this.punt = { x: e.bounds?.x ?? e.position.x, y: e.bounds?.y ?? e.position.y }; })
-        .on_click(() => { const z = Number(settings()?.zoom) || 1, p = this.punt ?? { x: 12, y: 600 }; openOverlay({ mod: "oil-scenery", kind: "popup", width: 176, height: 46 + LANDEN.length * 32, at: { x: p.x, y: Math.max(8, p.y - (52 + LANDEN.length * 32) * z) }, props: { kies: true } }); })
+        .on_click(() => { const z = Number(settings()?.zoom) || 1, p = this.punt ?? { x: 12, y: 600 }; openOverlay({ mod: "oil-scenery", kind: "popup", width: 176, height: 46 + LANDEN.length * 32, at: { x: p.x, y: Math.max(8, p.y - (52 + LANDEN.length * 32) * z) }, props: { kies: voor() } }); })
         .child(div().text_size(19).child(vlag[2]));
     if (air) {
-      const L = st === "working" || st === "blocked", wie = a?.address ?? a?.terminal ?? null, w = smal ? 62 : Math.min(236, this.breed - 24), h = w * 0.4, lnd = land(hier()?.id);
+      const L = st === "working" || st === "blocked", wie = a?.address ?? a?.terminal ?? null, w = smal ? 62 : Math.min(236, this.breed - 24), h = w * 0.4, lnd = land(voor());
       if (wie !== this.wie || this.lucht === undefined) { this.wie = wie; this.lucht = L; this.t0 = 0; G.vlucht = null; G.wisselOp = 0; }
       else if (L !== this.lucht) {
         this.lucht = L;
         if (!stil() && window()?.visible !== false) { this.t0 = Date.now(); this.gewisseld = false; G.wisselOp = this.t0 + WISSEL[L ? "op" : "neer"] * 1000; G.vlucht = { op: L, t0: this.t0 }; }
       }
+      this.decor();
       const links = smal ? 4 : 14;
       if (this.t0) {
         const t = (Date.now() - this.t0) / 1000, s = houding(L, t), H = baanhoogte(), hoog = 58 * (1 - s.y), q = w / 228;
@@ -92,7 +98,8 @@ export default class Held extends View {
       return vak.child(klaar(lnd)).when(L, (e) => e.child(losse())).child(div().absolute().left(links).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(L ? deining : 58).w(w).h(h)
         .child(image(B + (L ? "toestel-lucht-" : "toestel-grond-") + lnd + ".png").w(w).h(h)))).when(L, (e) => e.child(dek())).child(knop);
     }
-    const s = hier(), vol = st && st !== "idle" ? "vol" : "leeg", l = land(s?.id), zee = l === "nederland" || l === "rusland", k = smal ? 0.3 : Math.min(0.98, (this.breed - 8) / 330), VK = 1.5 * k, w = 420 * k, h = 230 * k;
+    this.decor();
+    const vol = st && st !== "idle" ? "vol" : "leeg", l = land(voor()), zee = l === "nederland" || l === "rusland", k = smal ? 0.3 : Math.min(0.98, (this.breed - 8) / 330), VK = 1.5 * k, w = 420 * k, h = 230 * k;
     const f = this.f ?? 0;
     // As in real life. On land the well goes straight down; oil comes up through it and leaves at the side, at the red valve, through its own flowline.
     // Netherlands: the wells are the grey tubes in the middle; after the deck the oil takes a separate riser along the leg to the seabed. Russia: that riser runs inside the right concrete leg.

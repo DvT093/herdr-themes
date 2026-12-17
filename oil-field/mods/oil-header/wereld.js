@@ -66,17 +66,19 @@ export function teken(status, groot = 1, landnaam) {
 export const nu = () => { const t = focused()?.terminal; return (t && agents().find((a) => a.terminal === t || a.address === t)) || agents().find((a) => a.focused); };
 const zoek = (n, id) => (n?.id === id ? n : (n?.children ?? []).reduce((r, c) => r ?? zoek(c, id), null));
 /** Swaps the landscape behind the window, only on a real change. */
-let bezig = false;
+let bezig = false, nog = false;
 export async function achtergrond() {
+  // Asked again while a swap is under way: look once more when it is done.
+  if (bezig) { nog = true; return; }
   const root = layout();
-  if (bezig || !zoek(root, "held")) return;
+  if (!zoek(root, "held")) return;
   // During a take-off or landing the flight itself says when the photo changes.
   if (G.wisselOp && Date.now() < G.wisselOp) return;
   const l = licht(), s = nu()?.status;
-  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(hier()?.id)}-${l}.jpg`) : `field-${land(hier()?.id)}-${l}.jpg`);
+  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(voor())}-${l}.jpg`) : `field-${land(voor())}-${l}.jpg`);
   if (root.background?.image === wil) return;
   bezig = true;
-  try { await exec("env", ["HERDR_APP_HOME=" + appHome(), "herdr-app", "do", "layout.set", JSON.stringify({ layout: { ...root, background: { image: wil, fit: "cover" } } })]); } finally { bezig = false; }
+  try { await exec("env", ["HERDR_APP_HOME=" + appHome(), "herdr-app", "do", "layout.set", JSON.stringify({ layout: { ...root, background: { image: wil, fit: "cover" } } })]); } finally { bezig = false; if (nog) { nog = false; achtergrond(); } }
 }
 /* ---------- flowing oil ----------
    Everything that moves runs on one clock and redraws at the same moment, so flowing oil next to a working pump costs almost no extra frames.
@@ -104,6 +106,14 @@ export function inPaneel(leaf) {
 }
 /** The space a pane lives in, and whether a pane has the keyboard. */
 export const thuis = (p) => spaces().find((s) => (s.tabs ?? []).some((x) => x.id === p?.tab))?.id ?? hier()?.id;
+/** The space of the conversation you work in. With panes side by side that can be another one than the space open in the sidebar; landscape, flag and aircraft follow it. */
+export function voor() {
+  // A menu or the palette takes the keyboard for a moment: then the last pane counts, as long as it is on screen.
+  const t = focused()?.terminal ?? (zoek(layout(), "pin-" + G.laatst) ? G.laatst : null), p = t && panes().find((x) => x.terminal === t);
+  if (!p) return hier()?.id;
+  G.laatst = t;
+  return thuis(p);
+}
 export function aan(leaf) {
   const t = focused()?.terminal;
   if (leaf?.startsWith("pin-")) return t === leaf.slice(4);

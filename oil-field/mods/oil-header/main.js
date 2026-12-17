@@ -51,11 +51,14 @@ export default class Kop extends View {
         .child(this.knop("k-z", p.zoomed ? "unzoom" : "zoom", "Zoom", () => run("pane.zoom", { pane: p.pane }))))
       .child(this.knop("k-x", "close", "Close (keeps running)", () => vraag(pin ? { terminal: p.terminal, unpin: true } : { close: { terminal: p.terminal, tab: p.tab } })));
     const v = (this.v = this.vol());
-    const rechts = h_flex().absolute().right(8).top(air ? 4 : 8).h(30).gap(6).items_center().when(st === "blocked" || st === "done", (e) => e.child(teken(st, 1.15))).when(this.hot, (e) => e.child(knoppen)).when(air && v !== null, (e) => e.child(this.meter("fuel", 44, 32, v ?? 0)));
+    // The buttons are always far right. In the air their place stays free, so the gauge doesn't jump on hover.
+    const plek = pin ? 22 : 114;
+    const rechts = h_flex().absolute().right(8).top(air ? 4 : 8).h(30).gap(6).items_center().when(st === "blocked" || st === "done", (e) => e.child(teken(st, 1.15, land(thuis(p))))).when(air && v !== null, (e) => e.child(this.meter("fuel", 44, 32, v ?? 0)))
+      .when(air, (e) => e.child(h_flex().w(plek).flex_none().justify_end().when(this.hot, (x) => x.child(knoppen)))).when(!air && this.hot, (e) => e.child(knoppen));
     if (air) {
       const huis = thuis(p), lnd = land(huis), merk = livery(huis), lucht = st === "working" || st === "blocked", [i, n] = kolom(), baan = n < 2 ? "06" : "01" + (n < 3 ? "LR" : "LCR")[Math.min(i, n < 3 ? 1 : 2)];
-      // The aircraft flies at 46%, makes way for a long title and never reaches the gauge. In a narrow pane the title gives in.
-      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - (v === null ? 12 : 64)));
+      // The aircraft flies at 46%, makes way for a long title and never reaches the gauge or the buttons. In a narrow pane the title gives in.
+      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - plek - (v === null ? 20 : 70)));
       const titel = h_flex().absolute().left(0).bottom(aan ? 17 : 17).h(34).max_w(links).items_center()
         .when(aan, (e) => e.child(image(B + "vin-l.png").w(20).h(34).flex_none()).child(div().relative().h(34).flex().items_center().bg("#ffffff").min_w(0).flex_shrink_1()
           .child(div().truncate().text_size(13).font_bold().text_color(merk[1]).child(naam))).child(image(B + "vin-r.png").w(34).h(34).flex_none()))
