@@ -420,6 +420,12 @@
     }
    ]
   },
+  "context": {
+   "kind": "switch",
+   "label": "Context gauge",
+   "description": "Shows how full the context of each conversation is.",
+   "default": true
+  },
   "usage": {
    "kind": "switch",
    "label": "Claude usage",

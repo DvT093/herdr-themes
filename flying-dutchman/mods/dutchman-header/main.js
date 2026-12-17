@@ -2,7 +2,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, spaces, props, run, home, layout, shared, setShared, focused, window as win } from "herdr";
-import { maat, B, W, land, thuis, livery, theme, teken, G, stroomt, golfH, stil, wacht } from "./wereld.js";
+import { maat, B, W, land, thuis, livery, theme, teken, keuze, G, stroomt, golfH, stil, wacht } from "./wereld.js";
 import { DUUR, stand as houding, toestel, baan as razend, bezig30 } from "./vlucht.js";
 const isPin = () => props()?.role === "pin";
 const vraag = (r) => setShared("pins.request", { ...r, seq: Math.random() });
@@ -22,8 +22,8 @@ export default class Kop extends View {
     };
     cx.timer.after(400, tik);
   }
-  /** How full the context of this conversation is, 0 to 100, or null when Claude hasn't said. */
-  vol() { return G.ctx?.[this.ik()?.terminal] ?? null; }
+  /** How full the context of this conversation is, 0 to 100, or null when Claude hasn't said or the option is off. */
+  vol() { return keuze("context") === false ? null : G.ctx?.[this.ik()?.terminal] ?? null; }
   /** The gauge with its needle at that number: one sheet of 21 positions. */
   meter(naam, w, h, v) {
     const i = Math.round(v / 5);
@@ -83,7 +83,7 @@ export default class Kop extends View {
       .child(image(B + "flens-h.png").absolute().left(26).bottom(-3).w(12).h(20)).child(image(B + "flens-h.png").absolute().right(26).bottom(-3).w(12).h(20))
       .child(h_flex().absolute().left(6).top(5).gap(10).h(36).items_end()
         .child(div().h(27).px(11).mb(5).max_w(300).flex().items_center().rounded(6).when(aan, (e) => e.bg("#ffffff").shadow_sm()).child(div().truncate().text_size(13).font_weight(aan ? 700 : 600).text_color(aan ? "#2b2926" : t.foreground).child(naam)))
-        .child(v === null ? image(`${B}meter-${stand}.png`).w(35).h(42).flex_none() : this.meter("druk", 35, 42, v)).child(image(B + "wiel.png").size(29).flex_none())
+        .when(keuze("context") !== false, (e) => e.child(v === null ? image(`${B}meter-${stand}.png`).w(35).h(42).flex_none() : this.meter("druk", 35, 42, v))).child(image(B + "wiel.png").size(29).flex_none())
         .when(st === "blocked", (e) => e.child(image(B + "vlam.png").w(22).h(33).flex_none())))
       .child(rechts);
   }
