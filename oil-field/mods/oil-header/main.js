@@ -59,10 +59,11 @@ export default class Kop extends View {
       const huis = thuis(p), lnd = land(huis), merk = livery(huis), lucht = st === "working" || st === "blocked", [i, n] = kolom(), baan = n < 2 ? "06" : "01" + (n < 3 ? "LR" : "LCR")[Math.min(i, n < 3 ? 1 : 2)];
       // The aircraft flies at 46%, makes way for a long title and never reaches the gauge or the buttons. In a narrow pane the title gives in.
       const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - plek - (v === null ? 20 : 70)));
-      const titel = h_flex().absolute().left(0).bottom(aan ? 17 : 17).h(34).max_w(links).items_center()
-        .when(aan, (e) => e.child(image(B + "vin-l.png").w(20).h(34).flex_none()).child(div().relative().h(34).flex().items_center().bg("#ffffff").min_w(0).flex_shrink_1()
+      // The slanted edge is a wide image in a narrow box: Herdr fits an image in its box, and a wide one loses no height to a rounded pixel.
+      const titel = h_flex().absolute().left(0).bottom(17).h(34).max_w(links).items_center()
+        .when(aan, (e) => e.child(div().w(12).h(34).flex_none().relative().overflow_hidden().child(image(B + "tab-links.png").absolute().left(0).top(0).w(60).h(34))).child(div().relative().h(34).flex().items_center().bg("#ffffff").min_w(0).flex_shrink_1()
           .child(div().truncate().text_size(13).font_bold().text_color(merk[1]).child(naam))).child(image(B + "vin-r.png").w(34).h(34).flex_none()))
-        .when(!aan, (e) => e.child(div().pl(16).pb(4).truncate().text_size(13).font_semibold().text_color(t.foreground).child(naam)));
+        .when(!aan, (e) => e.child(div().pl(12).truncate().text_size(13).font_semibold().text_color(t.foreground).child(naam)));
       if (p.terminal !== this.wie || this.lucht === undefined) { this.wie = p.terminal; this.lucht = lucht; this.t0 = 0; }
       else if (lucht !== this.lucht) { this.lucht = lucht; if (!stil() && win()?.visible !== false) this.t0 = Date.now(); }
       const leaf = pin ? "pin-" + p.terminal : "main", q = 112 / 240, vlucht = this.t0 ? houding(lucht, (Date.now() - this.t0) / 1000) : null;
@@ -70,7 +71,7 @@ export default class Kop extends View {
       // In flight the strip is dark glass. During the run the runway rushes by, and it sinks away when the wheels leave it.
       const weg = vlucht ? (lucht ? vlucht.zak : 1 - Math.min(1, (Date.now() - this.t0) / 800)) : lucht ? 1 : 0;
       const jet = vlucht ? div().absolute().left(vlucht.x * 26).top(17 - 15 * vlucht.y).w(112).h(45).child(toestel(lnd, vlucht, 112))
-        : div().absolute().left(0).top(lucht ? 2 + (stil() ? 0 : Math.sin(Date.now() / 900 + 1) * 0.8) : 17).w(112).h(45).child(image(B + (lucht ? "toestel-lucht-" : "toestel-grond-") + lnd + ".png").w(112).h(45));
+        : div().absolute().left(0).top(lucht ? 2 + (stil() ? 0 : Math.sin(Date.now() / 900 + 1) * 0.8) : 17).w(112).h(45).child(image(B + (lucht ? "jet-lucht-" : "jet-grond-") + lnd + ".png").w(112).h(45));
       return r.child(div().absolute().left(0).right(0).bottom(0).h(18).overflow_hidden().bg("#14202af0")
           .when(weg < 1, (e) => e.child(div().absolute().inset_0().opacity(1 - weg).child(image(`${B}baan-${baan}.png`).absolute().left(0).top(0).w(1800).h(18))
             .when(Boolean(vlucht), (x) => x.child(razend({ ...vlucht, zak: 0 }, 18, 0, true))))))

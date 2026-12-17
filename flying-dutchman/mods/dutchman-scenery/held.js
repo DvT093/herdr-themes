@@ -3,7 +3,7 @@
 import { View, div, image } from "gpui-kit";
 import { props, window, run, openOverlay, setShared, shared, exec, settings } from "herdr";
 import { h_flex, v_flex } from "gpui-base";
-import { maat, B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, voor, licht, nu, stil, theme, achtergrond, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
+import { maat, B, KEY, kiesLand, perSpace, W, LANDEN, land, hier, voor, licht, nu, stil, theme, achtergrond, vorm, G, linksonder, wacht, fase, golfH, golfNeer, golfOp, golfBocht } from "./wereld.js";
 import { VEL } from "./vel.js";
 // Frames per second when Motion is Auto: smooth on power, frugal on battery.
 const STROOM = 20, ACCU = 12;
@@ -52,7 +52,7 @@ export default class Held extends View {
   }
   /** The landscape changes in the same moment as the aircraft or pump, not at the next look. */
   decor() {
-    const wil = [land(voor()), nu()?.status, licht()].join();
+    const wil = [land(voor()), nu()?.status, licht(), vorm()].join();
     if (wil !== this.wil) { this.wil = wil; achtergrond(); }
   }
   kiezer() {
@@ -96,7 +96,7 @@ export default class Held extends View {
       const deining = L && !stil() ? Math.sin(Date.now() / 900) * 1.6 + 1.6 : 0;
       G.begin = this.breed;
       return vak.child(klaar(lnd)).when(L, (e) => e.child(losse())).child(div().absolute().left(links).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(L ? deining : 58).w(w).h(h)
-        .child(image(B + (L ? "toestel-lucht-" : "toestel-grond-") + lnd + ".png").w(w).h(h)))).when(L, (e) => e.child(dek())).child(knop);
+        .child(image(B + (L ? "jet-lucht-" : "jet-grond-") + lnd + ".png").w(w).h(h)))).when(L, (e) => e.child(dek())).child(knop);
     }
     this.decor();
     const vol = st && st !== "idle" ? "vol" : "leeg", l = land(voor()), zee = l === "nederland" || l === "rusland", k = smal ? 0.3 : Math.min(0.98, (this.breed - 8) / 330), VK = 1.5 * k, w = 420 * k, h = 230 * k;

@@ -100,6 +100,15 @@ export function rateLimits(text, now) {
   return { five: one(rl?.five_hour), seven: one(rl?.seven_day) };
 }
 
+// The newest truth of two readings of one limit. Idle sessions write what they saw last, so an
+// older number can come in later; within a window usage only rises, so the higher one counts.
+export function newest(old, cur, now) {
+  if (!old || !(old.resetsAt > now)) return cur;
+  if (!cur?.resetsAt) return old;
+  if (Math.abs(cur.resetsAt - old.resetsAt) > 60000) return cur.resetsAt > old.resetsAt ? cur : old;
+  return cur.pct >= old.pct ? cur : old;
+}
+
 // Whether a usage endpoint response is a real answer (it has `limits`), not an error.
 export function usageOk(text) {
   return Array.isArray(parse(text)?.limits);

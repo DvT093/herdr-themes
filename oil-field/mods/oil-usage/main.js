@@ -18,9 +18,10 @@
 // pace, context }: percents, or false for one of them). See README.md.
 
 import { View, div, svg } from "gpui-kit";
+import { licht } from "./wereld.js";
 import { h_flex, v_flex, Popover } from "gpui-base";
 import { agents, spaces, terminals, props, run, theme, home, readTextFile, watchFolder, hc, exec, notify, shared, setShared } from "herdr";
-import { label, tabsById, sessionPids, sessionIdOf, agentInfo, rateLimits, weeklyLimits, pickWeekly, usageOk, isFresh, totalCost, blockedFirst, alertOptions, contextAlerts, fmtAgo, extraUsage, pace, fitLevel, limitAlerts, pickAlert, fmtTokens, fmtCost, fmtDuration, shortPath, fmtLeft, fmtWhen, isLight, level, tier, family } from "./logic.js";
+import { label, tabsById, sessionPids, sessionIdOf, agentInfo, rateLimits, weeklyLimits, pickWeekly, usageOk, newest, isFresh, totalCost, blockedFirst, alertOptions, contextAlerts, fmtAgo, extraUsage, pace, fitLevel, limitAlerts, pickAlert, fmtTokens, fmtCost, fmtDuration, shortPath, fmtLeft, fmtWhen, isLight, level, tier, family } from "./logic.js";
 
 // Folding a sidebar section: its block shrinks to the header, remembered in shared.
 const folded = (id) => Boolean(shared(`sidebar.folded.${id}`));
@@ -51,6 +52,7 @@ const FIT = { full: 0, noLeft: 1, noBars: 2, count: 3 };
 // Where the quota view keeps the alerts it has sent (id -> the window's reset time), so a
 // reload doesn't send them again.
 const SENT_KEY = "oil-usage.alerts";
+const BEST_KEY = "oil-usage.best"; // the last good 5-hour and 7-day limits
 // The sessions warned about a nearly full context (see contextAlerts in logic.js).
 const CTX_KEY = "oil-usage.context-alerts";
 // From this context percent, the details panel offers /compact.
@@ -62,8 +64,8 @@ const TICK = 30000;
 
 function bar(t, pct, w) {
   const p = Math.max(0, Math.min(100, pct ?? 0));
-  return div().flex_none().w(w).h(4).rounded(2).bg("#ffffff30")
-    .child(div().h_full().w(`${p}%`).rounded(2).bg(LEVEL_COLORS[level(p)]));
+  return div().flex_none().w(w).h(4).rounded(2).bg(t.track ?? "#ffffff30")
+    .child(div().h_full().w(`${p}%`).rounded(2).bg((t.levels ?? LEVEL_COLORS)[level(p)]));
 }
 
 // When a file was last written (ms), with `stat` (BSD flags first, then GNU), or null.
@@ -93,6 +95,8 @@ export default class ClaudeUsage extends View {
     this.widths = {}; // quota layout level -> the items' measured width
     this.watch(cx, this.dir);
     if (this.view === "agents") this.watch(cx, this.sessions);
+    // Nothing to show yet (the file was just being written): look again soon.
+    if (this.view === "quota") cx.timer.every(2000, (cx) => { if (!this.limits(Date.now()).length) this.reload(cx); });
     cx.timer.every(TICK, (cx) => {
       this.reload(cx);
       if (this.view === "quota") {
@@ -130,6 +134,9 @@ export default class ClaudeUsage extends View {
       ]);
       // An error answer (rate limited, say) in usage.json keeps the last real one.
       if (usageOk(usage) || !usageOk(this.usage)) this.usage = usage;
+      const best = shared(BEST_KEY) ?? {}, now = Date.now(), cur = rateLimits(this.latest, now);
+      const next = { five: newest(best.five, cur.five, now), seven: newest(best.seven, cur.seven, now) };
+      if (JSON.stringify(next) !== JSON.stringify(best)) setShared(BEST_KEY, next);
       key = `${this.latest}\n${this.usage}\n${this.updatedAt}`;
       this.alert(Date.now());
     } else {
@@ -170,13 +177,17 @@ export default class ClaudeUsage extends View {
       // The items may eat into the 14px padding, down to 4px a side.
       .on_size_change((size, cx) => this.measure(cx, "avail", size.width - 8));
     if (items.length === 0) return strip;
-    const trigger = h_flex().id("cu-limits").flex_none().h(26).px(14).gap(fit === FIT.full ? 16 : 12).items_center()
-      .rounded(13).bg("#1d1b18e6").shadow_sm().cursor_pointer()
-      .when(stale, (el) => el.opacity(0.55))
-      .when(open, (el) => el.bg(t.hover))
-      .hover((s) => s.bg(t.hover))
+    // At rest: quiet glass, with ink that follows the light. Under the pointer or open: the dark pill, sharp.
+    const sharp = this.hot === "usage" || open, dag = licht() === "dag", ink = dag ? "#12303f" : "#ffffff";
+    const calm = { ...t, dim: ink + (dag ? "d0" : "c0"), track: ink + "38", levels: PALETTES[dag ? "light" : "dark"].level };
+    const pil = (id, list) => h_flex().id(id).h(26).px(14).gap(fit === FIT.full ? 16 : 12).items_center().rounded(13)
+      .when(stale, (el) => el.opacity(0.7)).children(list);
+    const fade = (id, on, child) => div().id(id).opacity(on ? 1 : 0).transition("opacity", { duration: 200, easing: "ease-out" }).child(child);
+    const trigger = div().id("cu-limits").relative().flex_none().h(26).rounded(13).cursor_pointer()
+      .on_hover((h, cx) => { this.hot = h ? "usage" : null; cx.notify(); })
       .on_size_change((size, cx) => this.measure(cx, fit, size.width))
-      .children(items);
+      .child(fade("cu-calm", !sharp, pil("cu-calm-in", limits.map((l) => this.limit(calm, l, now, false, fit, null))).bg(dag ? "#ffffff94" : "#0c183070")))
+      .child(fade("cu-sharp", sharp, pil("cu-sharp-in", items).bg("#1d1b18e6").shadow_sm()).absolute().left(0).top(0));
     return strip.child(Popover.new("cu-pop-quota").anchor("bottom_right")
       .open(open)
       .on_open_change((o, cx) => {
@@ -189,7 +200,8 @@ export default class ClaudeUsage extends View {
 
   // The limits there's data for: { name, what, pct, resetsAt, window, share? }.
   limits(now) {
-    const { five, seven } = rateLimits(this.latest, now);
+    const cur = rateLimits(this.latest, now), best = shared(BEST_KEY) ?? {};
+    const five = newest(best.five, cur.five, now), seven = newest(best.seven, cur.seven, now);
     const weekly = pickWeekly(weeklyLimits(this.usage, now), this.weekly)
       .map((w) => [w.model, `${w.model} weekly limit`, w, WINDOW.seven]);
     return [
@@ -232,11 +244,11 @@ export default class ClaudeUsage extends View {
     const left = l.resetsAt ? fmtLeft(l.resetsAt, now) : null;
     const tip = `${l.what}: ${Math.round(l.pct)}% used${l.resetsAt ? `, resets ${fmtWhen(l.resetsAt, now)} (in ${left})` : ""}`
       + (staleAge !== null ? ` · as of ${fmtAgo(staleAge)}` : "");
-    return h_flex().id(`cu-${l.name}`).flex_none().gap(6).items_center()
+    return h_flex().id(`cu-${t.levels ? "calm-" : ""}${l.name}`).flex_none().gap(6).items_center()
       .when(tooltip, (el) => el.tooltip(`${tip} · click for details`))
       .child(div().text_color(t.dim).child(l.name))
       .when(fit < FIT.noBars, (el) => el.child(bar(t, l.pct, 36)))
-      .child(div().font_medium().text_color(LEVEL_COLORS[level(l.pct)]).child(`${Math.round(l.pct)}%`))
+      .child(div().font_medium().text_color((t.levels ?? LEVEL_COLORS)[level(l.pct)]).child(`${Math.round(l.pct)}%`))
       .when(Boolean(left) && fit < FIT.noLeft, (el) => el.child(div().text_color(t.dim).child(left)));
   }
 

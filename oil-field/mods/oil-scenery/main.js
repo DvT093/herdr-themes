@@ -5,7 +5,8 @@ import { View, div } from "gpui-kit";
 import { props } from "herdr";
 import { maat, G, W } from "./wereld.js";
 import { grond, onder } from "./vlucht.js";
-class Niks { render() { return div(); } }
+// The strip at the far right is as high as the window, minus the bottom row (34).
+class Niks { render() { return div().id("rand").size_full().on_size_change((s) => { G.vh = maat(s.height) + 34; }); } }
 /** Beside the usage: the rushing runway and the cloud deck run on under the panes. */
 class Leeg {
   init(_p, cx) { if (W() === "air") grond(this, cx); }

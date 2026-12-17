@@ -5,7 +5,8 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, ScrollHandle } from "gpui-base";
 import { theme, teken, land, W, B, MERK, VLAK, pijl, keuze } from "./wereld.js";
 import { Radar } from "./radar.js";
-import { spaces, agents, panes, run, hc, notify, openOverlay, shared, setShared, layout, window, settings } from "herdr";
+import { takesTab, dropArea, asks, question } from "./tabdrop.js";
+import { spaces, agents, panes, run, hc, notify, openOverlay, shared, setShared, layout, window, settings, props } from "herdr";
 
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 function find(node, id) {
@@ -178,32 +179,10 @@ function eye(look, shut, noIris, lid, ink, slow, glow, onMove) {
     .when(glow, (el) => el.child(halo));
 }
 
-// Move a tab to another space (drag a tab row onto a space in the rail). Herdr has no
-// command for it, so: park each terminal of the tab (its pane goes, the program keeps
-// running), label it for the new space and a new tab id, and keep it again: Herdr
-// adopts it there as a tab. Then give the tab its name back.
-async function moveTab(drag, toSpace) {
-  const terms = panes().filter((p) => p.tab === drag.tab && p.terminal).map((p) => p.terminal);
-  if (!terms.length) return;
-  const newTab = "tb" + Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
-  const labelsOf = async (t) => { try { return JSON.parse((await hc(["get", t, "--json"])).stdout).labels ?? {}; } catch { return null; } };
-  for (const t of terms) {
-    run("terminal.park", { terminal: t });
-    // Park clears Herdr's labels once the core has it; label only after that.
-    for (let i = 0; i < 40; i++) { const l = await labelsOf(t); if (l && !l["herdr.space"]) break; }
-    await hc(["label", t, `herdr.space=${toSpace}`, `herdr.tab=${newTab}`]);
-    await hc(["keep", t]);
-  }
-  const auto = /^tb\w+$/.test(drag.name ?? "") || /^\d+$/.test(drag.name ?? "");
-  for (let i = 0; i < 40; i++) {
-    if (spaces().some((s) => (s.tabs ?? []).some((x) => x.id === newTab))) { if (!auto) run("tab.rename", { id: newTab, name: drag.name }); return; }
-    await hc(["ls", "--json"]);
-  }
-  notify({ title: "Move tab", body: "The tab did not arrive in the new space. Look in hc ls.", level: "error" });
-}
-
+const ME = { mod: "dutchman-rail" };
 export default class Rail extends View {
   init(_p, cx) {
+    if (asks(this, cx)) return;
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     // Keep the active space in view when it changes.
@@ -252,7 +231,7 @@ export default class Rail extends View {
       openOverlay({ mod: "dutchman-emoji", kind: "popup", frame: "none", width: W, height: H, at: { x, y: b.y + b.height + 2 }, props: { space: w.id, arrowX: mid - x - 6 } });
     };
     const fromIndex = this.pressed === null ? -1 : spaces().findIndex((s) => s.id === this.pressed);
-    return div().id(`rail-${w.id}`).relative().w(54).h(48).flex_none().rounded(10).flex().items_center().justify_center().cursor_pointer()
+    return takesTab(div().id(`rail-${w.id}`), this, w, ME.mod).relative().w(54).h(48).flex_none().rounded(10).flex().items_center().justify_center().cursor_pointer()
       .when(on, (el) => el.bg(MERK()).shadow_md().child(pijl()))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       // Folded: the space whose tabs float beside the rail.
@@ -264,22 +243,10 @@ export default class Rail extends View {
       .on_mouse_down("left", () => { this.pressed = w.id; this.over = w.id; })
       .on_mouse_move((_e, cx) => {
         if (this.pressed !== null && this.over !== w.id) { this.over = w.id; cx.notify(); }
-        const drag = shared("rail.tabDrag");
-        const want = drag && drag.space !== w.id ? w.id : null;
-        if (this.dropOn !== want) { this.dropOn = want; cx.notify(); }
       })
-      .on_hover((h, cx) => { if (!h && this.dropOn === w.id) { this.dropOn = null; cx.notify(); } })
       // A tab dragged from the list onto another space: an accent ring, as a drop target.
-      .when(this.dropOn === w.id && Boolean(shared("rail.tabDrag")), (el) => el.bg(t.hover).border_2().border_color(t.accent))
+      .when(this.dropOn === w.id, (el) => el.bg(MERK()).shadow_md())
       .on_mouse_up("left", (_e, cx) => {
-        const drag = shared("rail.tabDrag");
-        if (drag && drag.space !== w.id) {
-          this.dropOn = null; this.pressed = null; this.over = null;
-          setShared("rail.tabDrag", null);
-          cx.spawn(async () => moveTab(drag, w.id));
-          cx.notify();
-          return;
-        }
         const from = this.pressed, over = this.over;
         this.pressed = null; this.over = null;
         if (from !== null && over === w.id && from !== w.id) {
@@ -305,6 +272,7 @@ export default class Rail extends View {
   }
 
   render() {
+    if (props()?.ask) return question(this);
     const t = theme();
     const sp = spaces();
     // Folded: the eye lights up only while its flyout is open; the active space carries "where you are".
@@ -371,7 +339,7 @@ export default class Rail extends View {
       .child(home)
       .child(div().w(26).h(1).flex_none().bg(t.border))
       // More spaces than fit: the cells scroll, the cell for all agents above them stays.
-      .child(v_flex().id("rail-list").w_full().flex_1().min_h(0).overflow_y_scroll().track_scroll(this.scroll).items_center().gap(6).pt(4).pb(8)
+      .child(dropArea(v_flex().id("rail-list"), this).w_full().flex_1().min_h(0).overflow_y_scroll().track_scroll(this.scroll).items_center().gap(6).pt(4).pb(8)
         .children(sp.map((w, i) => this.cell(w, t, i)))
         .child(plus));
   }

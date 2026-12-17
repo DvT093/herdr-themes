@@ -299,7 +299,7 @@ export default class TabPins extends View {
         .when(Boolean(zone), (el) => el.child(div().absolute().left(zone.rect[0] / z).top(zone.rect[1] / z).w(zone.rect[2] / z).h(zone.rect[3] / z).bg(a + "2e").border_2().border_color(a)))
         // The dragged tab looks like its row in the tab list (the tabs list): icon, name, 30 px,
         // radius 8, selected background (mixed onto the sidebar colour: theme selected is see-through).
-        .when(Boolean(p), (el) => el.child(div().absolute().left((p.x - 20) / z).top((p.y - 15) / z).w(264).rounded(8).bg(t.chrome).shadow_lg()
+        .when(Boolean(p), (el) => el.child(div().absolute().left((p.x + (shared("rail.dropOn") ? 36 : -20)) / z).top((p.y - 15) / z).w(264).rounded(8).bg(t.chrome).shadow_lg()
           .child(h_flex().px(8).h(30).rounded(8).items_center().gap(9).bg(t.selected).text_size(13).text_color(t.foreground)
             .child(div().size(16).flex_none().flex().items_center().justify_center().when(Boolean(pic), (d) => d.child(pic)))
             .child(div().flex_1().min_w(0).truncate().child(name)))));

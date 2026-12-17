@@ -57,7 +57,7 @@ export const pijl = () => div().when(W() === "air", (e) => e.absolute().right(-6
 /** Status as a picture: working, needs you, done. Nothing when there is nothing. */
 export function teken(status, groot = 1, landnaam) {
   const air = W() === "air", l = landnaam ?? land(hier()?.id);
-  if (status === "working") return air ? image(`${B}vlucht-${l}.png`).w(48).h(17).flex_none() : image(`${B}mini-${l}.png`).w(36).h(28).flex_none();
+  if (status === "working") return air ? image(`${B}jet-klein-${l}.png`).w(48).h(17).flex_none() : image(`${B}mini-${l}.png`).w(36).h(28).flex_none();
   if (status === "blocked") return air ? image(B + "bel.png").size(22 * groot).flex_none() : image(B + "vlam.png").w(15 * groot).h(22 * groot).flex_none();
   if (status === "done") return air ? image(B + (l === "nederland" ? "huisje.png" : "koffer.png")).w(15 * groot).h(21 * groot).flex_none() : image(B + "druppel.png").w(15 * groot).h(19 * groot).flex_none();
   return null;
@@ -65,6 +65,13 @@ export function teken(status, groot = 1, landnaam) {
 /** The conversation that has the keyboard, also when it is a pinned pane. */
 export const nu = () => { const t = focused()?.terminal; return (t && agents().find((a) => a.terminal === t || a.address === t)) || agents().find((a) => a.focused); };
 const zoek = (n, id) => (n?.id === id ? n : (n?.children ?? []).reduce((r, c) => r ?? zoek(c, id), null));
+/** The window's size, put together from the blocks along its edges: sidebar, bottom strip and usage, and the strip at the far right. */
+export const venster = () => ({ w: (G.begin ?? 300) + (G.onder ?? 600) + (keuze("usage") === false ? 0 : 320), h: G.vh });
+/** A photo is cut off at the top and bottom on a wide screen, and the runway lies at the bottom. So wide windows get a photo with less sky. */
+export function vorm() {
+  const { w, h } = venster(), r = h && G.onder ? w / h : 1;
+  return r < 1.65 ? "" : r < 2.1 ? "-16x9" : "-21x9";
+}
 /** Swaps the landscape behind the window, only on a real change. */
 let bezig = false, nog = false;
 export async function achtergrond() {
@@ -75,7 +82,7 @@ export async function achtergrond() {
   // During a take-off or landing the flight itself says when the photo changes.
   if (G.wisselOp && Date.now() < G.wisselOp) return;
   const l = licht(), s = nu()?.status;
-  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(voor())}-${l}.jpg`) : `field-${land(voor())}-${l}.jpg`);
+  const wil = BG + (W() === "air" ? (s === "working" || s === "blocked" ? `lucht-${l}.jpg` : `veld-${land(voor())}-${l}${vorm()}.jpg`) : `field-${land(voor())}-${l}.jpg`);
   if (root.background?.image === wil) return;
   bezig = true;
   try { await exec("env", ["HERDR_APP_HOME=" + appHome(), "herdr-app", "do", "layout.set", JSON.stringify({ layout: { ...root, background: { image: wil, fit: "cover" } } })]); } finally { bezig = false; if (nog) { nog = false; achtergrond(); } }

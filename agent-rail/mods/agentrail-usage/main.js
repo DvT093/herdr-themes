@@ -20,7 +20,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, Popover } from "gpui-base";
 import { agents, spaces, terminals, props, run, theme, home, readTextFile, watchFolder, hc, exec, notify, shared, setShared } from "herdr";
-import { label, tabsById, sessionPids, sessionIdOf, agentInfo, rateLimits, weeklyLimits, pickWeekly, usageOk, isFresh, totalCost, blockedFirst, alertOptions, contextAlerts, fmtAgo, extraUsage, pace, fitLevel, limitAlerts, pickAlert, fmtTokens, fmtCost, fmtDuration, shortPath, fmtLeft, fmtWhen, isLight, level, tier, family } from "./logic.js";
+import { label, tabsById, sessionPids, sessionIdOf, agentInfo, rateLimits, weeklyLimits, pickWeekly, usageOk, newest, isFresh, totalCost, blockedFirst, alertOptions, contextAlerts, fmtAgo, extraUsage, pace, fitLevel, limitAlerts, pickAlert, fmtTokens, fmtCost, fmtDuration, shortPath, fmtLeft, fmtWhen, isLight, level, tier, family } from "./logic.js";
 
 // Folding a sidebar section: its block shrinks to the header, remembered in shared.
 const folded = (id) => Boolean(shared(`sidebar.folded.${id}`));
@@ -51,6 +51,7 @@ const FIT = { full: 0, noLeft: 1, noBars: 2, count: 3 };
 // Where the quota view keeps the alerts it has sent (id -> the window's reset time), so a
 // reload doesn't send them again.
 const SENT_KEY = "agentrail-usage.alerts";
+const BEST_KEY = "agentrail-usage.best"; // the last good 5-hour and 7-day limits
 // The sessions warned about a nearly full context (see contextAlerts in logic.js).
 const CTX_KEY = "agentrail-usage.context-alerts";
 // From this context percent, the details panel offers /compact.
@@ -130,6 +131,9 @@ export default class ClaudeUsage extends View {
       ]);
       // An error answer (rate limited, say) in usage.json keeps the last real one.
       if (usageOk(usage) || !usageOk(this.usage)) this.usage = usage;
+      const best = shared(BEST_KEY) ?? {}, now = Date.now(), cur = rateLimits(this.latest, now);
+      const next = { five: newest(best.five, cur.five, now), seven: newest(best.seven, cur.seven, now) };
+      if (JSON.stringify(next) !== JSON.stringify(best)) setShared(BEST_KEY, next);
       key = `${this.latest}\n${this.usage}\n${this.updatedAt}`;
       this.alert(Date.now());
     } else {
@@ -190,7 +194,8 @@ export default class ClaudeUsage extends View {
 
   // The limits there's data for: { name, what, pct, resetsAt, window, share? }.
   limits(now) {
-    const { five, seven } = rateLimits(this.latest, now);
+    const cur = rateLimits(this.latest, now), best = shared(BEST_KEY) ?? {};
+    const five = newest(best.five, cur.five, now), seven = newest(best.seven, cur.seven, now);
     const weekly = pickWeekly(weeklyLimits(this.usage, now), this.weekly)
       .map((w) => [w.model, `${w.model} weekly limit`, w, WINDOW.seven]);
     return [

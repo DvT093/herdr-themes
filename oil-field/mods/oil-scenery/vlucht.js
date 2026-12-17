@@ -2,7 +2,7 @@
 // The photo behind the window can't move either. During the run a rushing strip covers its runway, and the photo is swapped when the ground is out of sight.
 import { div, image } from "gpui-kit";
 import { window as win } from "herdr";
-import { zoom, B, BG, G, licht, stil, wacht, zuinig } from "./wereld.js";
+import { zoom, B, BG, G, venster, vorm, licht, stil, wacht, zuinig } from "./wereld.js";
 export const DUUR = 4600;
 const HOEK = [4, 2, 0, -1.5, -3, -5, -7, -9, -11, -13];
 const glad = (x) => x * x * (3 - 2 * x);
@@ -21,15 +21,15 @@ export function stand(op, t) {
     weg: 1700 * Math.min(t, 2.3) + 1700 * (r - r * r / 4.2), baan: kf(t, [[3.7, 1], [4.5, 0]]), zak: kf(t, [[0.45, 1], [1, 0]]), rook: t - 2.25 };
 }
 /** Loads everything a flight needs ahead of time, so no frame is ever empty and the photo never flashes dark. */
-export const klaar = (land) => div().absolute().left(0).bottom(0).size(1).overflow_hidden().opacity(0.01).child(image(`${B}standen-${land}.png`).absolute().left(0).top(0).w(1500).h(750)).child(image(B + "strepen.png").absolute().left(0).top(0).w(2496).h(58))
-  .children([`toestel-lucht-${land}`, `toestel-grond-${land}`, "wolkje", `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
-  .children([`lucht-${licht()}`, `veld-${land}-${licht()}`].map((n) => image(`${BG}${n}.jpg`).absolute().left(0).top(0).w(1392).h(900)));
+export const klaar = (land) => div().absolute().left(0).bottom(0).size(1).overflow_hidden().opacity(0.01).child(image(`${B}jet-standen-${land}.png`).absolute().left(0).top(0).w(1500).h(750)).child(image(B + "strepen.png").absolute().left(0).top(0).w(2496).h(58))
+  .children([`jet-lucht-${land}`, `jet-grond-${land}`, "wolkje", `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
+  .children([`lucht-${licht()}`, `veld-${land}-${licht()}${vorm()}`].map((n) => image(`${BG}${n}.jpg`).absolute().left(0).top(0).w(1392).h(900)));
 /** When the photo may be swapped, in seconds. */
 export const WISSEL = { op: 2.4, neer: 0.75 };
 /** The aircraft at one angle; w is the width the still image would have. */
 export function toestel(land, s, w) {
   const q = w / 240, i = HOEK.reduce((b, h, n) => (Math.abs(h - s.hoek) < Math.abs(HOEK[b] - s.hoek) ? n : b), 0) + s.wiel * 10, cw = 250 * q, ch = 150 * q;
-  return div().absolute().left(-5 * q).top(-30 * q).w(cw).h(ch).overflow_hidden().child(image(`${B}standen-${land}.png`).absolute().left(-(i % 6) * cw).top(-Math.floor(i / 6) * ch).w(6 * cw).h(5 * ch));
+  return div().absolute().left(-5 * q).top(-30 * q).w(cw).h(ch).overflow_hidden().child(image(`${B}jet-standen-${land}.png`).absolute().left(-(i % 6) * cw).top(-Math.floor(i / 6) * ch).w(6 * cw).h(5 * ch));
 }
 const PER = 104;
 /** The rushing runway: the photo's own colors smeared out, with stripes flying by. x0 = where this piece starts. */
@@ -47,7 +47,7 @@ export function wolk(op, t, van, tot, breed, groot, hoog) {
 }
 export const bezig30 = () => { const s = zuinig() ? 66.6 : 33.3, w = s - (Date.now() % s); return w < 5 ? w + s : w; };
 /** Height of the runway in the photo, which covers the window like a background-size: cover. */
-export function baanhoogte() { const H = Math.max(0, ...Object.values(G.kader ?? {})) + 42; return H < 400 ? 54 : 58 * Math.max(H / 900, ((G.begin ?? 300) + (G.onder ?? 600) + 320) / 1392); }
+export function baanhoogte() { const { w, h } = venster(); return h ? 58 * Math.max(h / { "": 900, "-16x9": 783, "-21x9": 597 }[vorm()], w / 1392) : 54; }
 /** The cloud deck under the aircraft, and loose clouds behind it: two strips that drift at their own speed. x0 = where this piece starts, so the deck runs on under the panes. */
 const trek = (naam, snel, h, x0) => { const p = h * 10, q = zoom() * 2, o = Math.round((((stil() ? 0 : Date.now() / 1000) * snel + x0) % p) * q) / q; return Array.from({ length: 3 }, (_, i) => image(`${B}${naam}-${licht()}.png`).absolute().left(i * p - o).top(0).w(p + 1).h(h + 0.1)); };
 export const dek = (zak = 0, x0 = 0) => div().absolute().left(0).right(0).bottom(-36 - zak * 90).h(120).overflow_hidden().children(trek("dek", 46, 120, x0));
