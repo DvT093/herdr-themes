@@ -2,7 +2,7 @@
 // The photo behind the window can't move either. During the run a rushing strip covers its runway, and the photo is swapped when the ground is out of sight.
 import { div, image } from "gpui-kit";
 import { window as win } from "herdr";
-import { zoom, B, BG, G, venster, vorm, licht, stil, wacht, zuinig } from "./wereld.js";
+import { zoom, B, BG, G, venster, vorm, licht, stil, wacht, zuinig, land, voor } from "./wereld.js";
 export const DUUR = 4600;
 const HOEK = [4, 2, 0, -1.5, -3, -5, -7, -9, -11, -13];
 const glad = (x) => x * x * (3 - 2 * x);
@@ -15,14 +15,14 @@ export function kf(t, k) {
 /** Everything that moves at t seconds: nose angle, height (0 ground, 1 air), shift, gear, distance covered, runway in view, runway sunk away. */
 export function stand(op, t) {
   if (op) return { hoek: kf(t, [[1.8, 0], [2.6, -13], [3.4, -11], [4.6, 0]]), y: kf(t, [[2, 0], [4.6, 1]]), x: kf(t, [[0, 0], [1.4, 0], [2.8, 1], [4.6, 0]]), wiel: t < 2.8 ? 0 : t < 3.1 ? 1 : 2,
-    weg: 420 * Math.min(t, 3.2) ** 2, baan: kf(t, [[0.1, 0], [0.7, 1]]), zak: kf(t, [[2.4, 0], [3.1, 1]]), rook: -1 };
+    weg: 420 * Math.min(t, 3.2) ** 2, v: 840 * Math.min(t, 3.2), baan: kf(t, [[0.1, 0], [0.7, 1]]), zak: kf(t, [[2.4, 0], [3.1, 1]]), rook: -1 };
   const r = Math.max(0, Math.min(t - 2.3, 2.1));
   return { hoek: kf(t, [[0, 0], [0.9, 3], [2.2, -6], [2.5, -5], [3.1, 0]]), y: kf(t, [[0, 1], [2.3, 0]]), x: 0, wiel: t < 0.4 ? 2 : t < 0.7 ? 1 : 0,
-    weg: 1700 * Math.min(t, 2.3) + 1700 * (r - r * r / 4.2), baan: kf(t, [[3.7, 1], [4.5, 0]]), zak: kf(t, [[0.45, 1], [1, 0]]), rook: t - 2.25 };
+    weg: 1700 * Math.min(t, 2.3) + 1700 * (r - r * r / 4.2), v: 1700 * (1 - r / 2.1), baan: kf(t, [[3.7, 1], [4.5, 0]]), zak: kf(t, [[0.45, 1], [1, 0]]), rook: t - 2.25 };
 }
 /** Loads everything a flight needs ahead of time, so no frame is ever empty and the photo never flashes dark. */
 export const klaar = (land) => div().absolute().left(0).bottom(0).size(1).overflow_hidden().opacity(0.01).child(image(`${B}vliegtuig-standen-${land}.png`).absolute().left(0).top(0).w(1500).h(750)).child(image(B + "strepen.png").absolute().left(0).top(0).w(2496).h(58))
-  .children([`vliegtuig-lucht-${land}`, `vliegtuig-grond-${land}`, "wolkje", `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
+  .children([`vliegtuig-lucht-${land}`, `vliegtuig-grond-${land}`, "schaduw", "rook", "wolkje", ...(GESCHILDERD.includes(land) ? ["ver", "mid", "dichtbij"].flatMap((n) => [`baan-${n}-${licht()}`, `baan-${n}-${licht()}-snel`]) : []), `snel-${licht()}`, "snel-kop", `dek-${licht()}`, `losse-${licht()}`].map((n) => image(`${B}${n}.png`).absolute().left(0).top(0).w(240).h(96)))
   .children([`lucht-${licht()}`, `veld-${land}-${licht()}${vorm()}`].map((n) => image(`${BG}${n}.jpg`).absolute().left(0).top(0).w(1392).h(900)));
 /** When the photo may be swapped, in seconds. */
 export const WISSEL = { op: 2.4, neer: 0.75 };
@@ -43,10 +43,23 @@ export function toestel(land, s, w) {
 }
 const PER = 104;
 /** The rushing runway: the photo's own colors smeared out, with stripes flying by. x0 = where this piece starts. */
+/** Countries whose airport is painted (style B): their runway rushes by as three seamless strips, far slow and near fast. */
+const GESCHILDERD = ["brunei", "nederland"], STROOK = [["ver", 34, 0.72], ["mid", 32, 1], ["dichtbij", 28, 1.4]];
+function stroken(s, h, x0) {
+  const tw = h * (2400 / 94), t = licht(), snel = Math.max(0, Math.min(1, ((s.v ?? 0) - 600) / 1400));
+  let y = 0;
+  return div().absolute().left(0).right(0).bottom(-s.zak * h * 1.1).h(h).overflow_hidden().opacity(s.baan).children(STROOK.map(([n, d, sp]) => {
+    const hh = (h * d) / 94, top = y, o = (s.weg * sp * (h / 58) + x0) % tw;
+    y += hh;
+    const rij = (x) => Array.from({ length: 3 }, (_, i) => image(`${B}baan-${n}-${t}${x}.png`).absolute().left(i * tw - o).top(0).w(tw + 1).h(hh + 0.5));
+    return div().absolute().left(0).right(0).top(top).h(hh + 0.5).overflow_hidden().children(rij("")).when(snel > 0.02, (e) => e.child(div().absolute().inset_0().opacity(snel).children(rij("-snel"))));
+  }));
+}
 export function baan(s, h, x0 = 0, kop = false) {
+  if (!kop && GESCHILDERD.includes(land(voor()))) return stroken(s, h, x0);
   const p = PER * (h / 58), l = kop ? "kop" : licht();
   return div().absolute().left(0).right(0).bottom(-s.zak * h * 1.1).h(h).overflow_hidden().opacity(s.baan)
-    .children(Array.from({ length: 4 }, (_, i) => { const w = h * (2400 / 116); return image(`${B}snel-${l}.png`).absolute().left(i * w).top(0).w(w + 1).h(h); }))
+    .children(Array.from({ length: 5 }, (_, i) => { const w = h * (2400 / 116); return image(`${B}snel-${l}.png`).absolute().left(i * w - (x0 % w)).top(0).w(w + 1).h(h); }))
     .child(image(B + "strepen.png").absolute().left(-((s.weg * (h / 58) + x0) % p)).top(0).w(p * 24).h(h).opacity({ dag: 0.9, kop: 0.9, avond: 0.6, nacht: 0.3 }[l]));
 }
 /** A cloud that comes past: from right to left, down while climbing and up while descending. */
@@ -75,4 +88,24 @@ export function onder(r, x0) {
   if (!v) return G.boven ? r.child(div().absolute().left(0).right(0).bottom(0).h(34).child(dek(0, x0))) : r;
   const t = (Date.now() - v.t0) / 1000, dw = dekWeg(v.op, t);
   return r.child(div().absolute().left(0).right(0).bottom(0).h(34).child(baan(stand(v.op, t), baanhoogte(), x0)).when(dw < 1, (e) => e.child(dek(dw, x0))));
+}
+
+/** Ground shadow under an aircraft of width w, in the coordinates of its box (top-left; on the ground the image's top is 58 down). Herdr can't blur, so it is a soft ellipse image: a tight contact shadow under the wheels and a softer one under the hull. It stays on the ground when the aircraft lifts: shorter with the nose up, moving away from the sun (right), lighter and wider. */
+export function schaduw(w, s = { hoek: 0, y: 0 }, naam = "schaduw", boven = 58, stijg = 58) {
+  const k = w / 240, G = boven + 82 * k, hoog = s.y * stijg + Math.max(0, -s.hoek) * k * 2.5, c = Math.cos((s.hoek * Math.PI) / 180), sw = 214 * k * c * (1 + s.y * 0.15), sh = 20 * k * (1 + s.y * 0.6), vast = Math.max(0, 1 - hoog / (6 * k));
+  const romp = Math.max(0, 0.95 * (1 - s.y * 1.3));
+  return [romp > 0.01 ? image(`${B}${naam}.png`).absolute().left(10 * k + (214 * k - sw) / 2 + hoog * 0.9).top(G - sh * 0.42).w(sw).h(sh).opacity(romp) : null,
+    vast > 0.01 ? image(`${B}${naam}.png`).absolute().left(98 * k).top(G - 3.2 * k).w(122 * k * c).h(6.4 * k).opacity(vast) : null].filter(Boolean);
+}
+/** Tyre smoke at touchdown (s.rook seconds after the wheels hit): puffs that start at the rear main wheels and stay behind them (left, the aircraft rolls right), swell, rise a little and fade. Box coordinates as schaduw(). */
+export function bandenrook(w, s) {
+  const r = s.rook ?? -1;
+  if (stil() || r <= 0 || r >= 1.8) return [];
+  const k = w / 240, G = 58 + 82 * k;
+  return [0, 0.04, 0.09, 0.15, 0.24, 0.36].map((t0, i) => {
+    const a = r - t0;
+    if (a <= 0 || a > 1.4) return null;
+    const bw = (22 + a * 150) * k * (1 + i * 0.08) * (1 + a * 0.6), bh = bw * 0.5 / (1 + a * 0.6);
+    return image(`${B}rook.png`).absolute().left(108 * k - bw * 0.85 - a * 140 * k).top(G - bh * 0.78 - a * 10 * k).w(bw).h(bh).opacity(0.85 * Math.pow(1 - a / 1.4, 1.6));
+  }).filter(Boolean);
 }

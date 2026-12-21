@@ -14,7 +14,7 @@ function stand(naam, i, k) {
 }
 const VH = 60;
 import { leesContext } from "./context.js";
-import { DUUR, WISSEL, stand as houding, toestel, baan, wolk, bezig30, baanhoogte, dek, losse, dekWeg, klaar, lampen } from "./vlucht.js";
+import { DUUR, WISSEL, stand as houding, toestel, baan, wolk, bezig30, baanhoogte, dek, losse, dekWeg, klaar, lampen, schaduw, bandenrook } from "./vlucht.js";
 export default class Held extends View {
   init(_p, cx) {
     if (props()?.kies) return;
@@ -70,7 +70,7 @@ export default class Held extends View {
     const vak = div().id("held").size_full().relative().overflow_hidden().on_size_change((s, cx) => { const b = Math.round(maat(s.width)); if (b !== this.breed) { this.breed = b; cx.notify(); } });
     const vlag = LANDEN.find((x) => x[0] === land(voor()));
     // The flag picks the country. A click doesn't know where it was, the mouse button does. Place is in window pixels; the menu's size scales with the zoom.
-    const knop = h_flex().id("land").absolute().left(smal ? (air ? 22 : 30) : 3).bottom(smal && air ? 112 : 4).h(28).px(smal ? 6 : 4).gap(7).rounded(8).items_center().cursor_pointer().hover((e) => e.bg("#ffffffe0"))
+    const knop = h_flex().id("land").absolute().left(smal ? (air ? Math.round((this.breed - 31) / 2) : 30) : 3).bottom(smal && air ? 112 : 4).h(28).px(smal ? 6 : 4).gap(7).rounded(8).items_center().cursor_pointer().hover((e) => e.bg("#ffffffe0"))
         .tooltip(vlag[1])
         .on_mouse_down("left", (e) => { this.punt = { x: e.bounds?.x ?? e.position.x, y: e.bounds?.y ?? e.position.y }; })
         .on_click(() => { const z = Number(settings()?.zoom) || 1, p = this.punt ?? { x: 12, y: 600 }; openOverlay({ mod: "oil-scenery", kind: "popup", width: 176, height: 46 + LANDEN.length * 32, at: { x: p.x, y: Math.max(8, p.y - (52 + LANDEN.length * 32) * z) }, props: { kies: voor() } }); })
@@ -83,19 +83,18 @@ export default class Held extends View {
         if (!stil() && window()?.visible !== false) { this.t0 = Date.now(); this.gewisseld = false; G.wisselOp = this.t0 + WISSEL[L ? "op" : "neer"] * 1000; G.vlucht = { op: L, t0: this.t0 }; }
       }
       this.decor();
-      const links = smal ? 4 : 14;
+      const links = smal ? Math.max(4, Math.round((this.breed - w) / 2)) : 14;
       if (this.t0) {
         const t = (Date.now() - this.t0) / 1000, s = houding(L, t), H = baanhoogte(), hoog = 58 * (1 - s.y), q = w / 228;
         G.begin = this.breed;
         const dw = dekWeg(L, t);
-        return vak.when(dw < 1, (e) => e.child(losse(dw))).child(wolk(L, t, L ? 2.5 : 0, L ? 3.9 : 1, this.breed, 190, 60) ?? div()).child(baan(s, H))
-          .child(div().absolute().left(links + s.x * 18 * q).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(hoog).w(w).h(h).child(toestel(lnd, s, w)).children(lampen(w, s.hoek))))
-          .children(s.rook > 0 && s.rook < 1.1 ? [0, 1, 2, 3, 4, 5, 6].map((i) => { const r = s.rook - i * 0.07; if (r <= 0) return div(); const m = (4 + r * 17) * q; return div().absolute().left(links + (124 - i * 5 - r * 95) * q).bottom((14 + r * 16 + (i % 3) * 2) * q).size(m).rounded(m / 2).bg("#fffdf6").opacity(Math.max(0, 0.42 - r * 0.45)); }) : [])
+        return vak.when(dw < 1, (e) => e.child(losse(dw))).child(wolk(L, t, L ? 2.5 : 0, L ? 3.9 : 1, this.breed, 190, 60) ?? div()).child(L === Date.now() < G.wisselOp ? baan(s, H) : div().absolute().left(0).right(0).bottom(0).h(34).overflow_hidden().child(baan(s, H)))
+          .child(div().absolute().left(links + s.x * 18 * q).bottom(0).w(w).h(h + 70).children(schaduw(w, s)).child(div().absolute().left(0).top(hoog).w(w).h(h).child(toestel(lnd, s, w)).children(lampen(w, s.hoek))).children(bandenrook(w, s)))
           .child(wolk(L, t, L ? 2.9 : 0.1, L ? 4.5 : 1.2, this.breed, 130, 120) ?? div()).when(dw < 1, (e) => e.child(dek(dw))).child(knop);
       }
       const deining = L && !stil() ? Math.sin(Date.now() / 900) * 1.6 + 1.6 : 0;
       G.begin = this.breed;
-      return vak.child(klaar(lnd)).when(L, (e) => e.child(losse())).child(div().absolute().left(links).bottom(0).w(w).h(h + 70).child(div().absolute().left(0).top(L ? deining : 58).w(w).h(h)
+      return vak.child(klaar(lnd)).when(L, (e) => e.child(losse())).child(div().absolute().left(links).bottom(0).w(w).h(h + 70).when(!L, (e) => e.children(schaduw(w))).child(div().absolute().left(0).top(L ? deining : 58).w(w).h(h)
         .child(image(B + (L ? "vliegtuig-lucht-" : "vliegtuig-grond-") + lnd + ".png").w(w).h(h)).children(L ? lampen(w) : []))).when(L, (e) => e.child(dek())).child(knop);
     }
     this.decor();

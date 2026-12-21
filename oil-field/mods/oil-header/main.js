@@ -3,7 +3,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, spaces, props, run, home, layout, shared, setShared, focused, window as win } from "herdr";
 import { maat, B, W, land, thuis, livery, theme, teken, keuze, G, stroomt, golfH, stil, wacht, vooraan } from "./wereld.js";
-import { DUUR, stand as houding, toestel, lampen, baan as razend, bezig30 } from "./vlucht.js";
+import { DUUR, stand as houding, toestel, lampen, baan as razend, bezig30, schaduw } from "./vlucht.js";
 const isPin = () => props()?.role === "pin";
 const vraag = (r) => setShared("pins.request", { ...r, seq: Math.random() });
 const auto = (n) => !n || /^tb\w+$/.test(n) || /^\d+$/.test(n);
@@ -77,7 +77,7 @@ export default class Kop extends View {
           .when(weg < 1, (e) => e.child(div().absolute().inset_0().opacity(1 - weg).child(image(`${B}baan-${baan}.png`).absolute().left(0).top(0).w(1800).h(18))
             .when(Boolean(vlucht), (x) => x.child(razend({ ...vlucht, zak: 0 }, 18, 0, true))))))
         .when(aan, (e) => e.child(div().absolute().left(0).right(0).bottom(17).h(2).bg(merk[0])))
-        .child(div().absolute().left(links).top(0).w(160).h(62).child(jet))
+        .child(div().absolute().left(links).top(0).w(160).h(62).children(schaduw(112, vlucht ?? { hoek: 0, y: lucht ? 1 : 0 }, "schaduw-klein", 17, 15)).child(jet))
         .child(titel).child(rechts);
     }
     const vol = st && st !== "idle" ? "vol" : "leeg", stand = { working: "work", blocked: "wait", done: "done" }[st] ?? "idle";

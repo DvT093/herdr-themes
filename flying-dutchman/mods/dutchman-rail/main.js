@@ -22,7 +22,7 @@ const pick = (child) => run("layout.select", { stack: "side-stack", child });
 const sideWidth = () => find(layout(), "sidebar")?.size?.px ?? 316;
 const narrow = () => sideWidth() < 160;
 const lights = () => window()?.platform === "macos" && !window()?.fullscreen;
-const railWidth = () => (lights() ? 76 : 60);
+const railWidth = () => (lights() ? 88 : 72);
 // Same as workspace-chrome's toggle (that one sits in the top row; under the
 // traffic lights the toggle is the rail's first cell, this one).
 // Slide the sidebar's width (Herdr can't animate a layout size): ease-out, 220 ms.
