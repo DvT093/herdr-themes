@@ -51,9 +51,9 @@ export function theme() {
 }
 /** Frosted glass behind the lists, so a cloud doesn't swallow the text. */
 export const VLAK = () => (props()?.overlay || props()?.fly ? "#00000000" : licht() === "dag" ? "#ffffff6b" : "#0c1830a0");
-/** The picked cell in the rail: white with an arrow to the list, or safety yellow. */
-export const MERK = () => (W() === "air" ? "#ffffff" : "#F5B921");
-export const pijl = () => div().when(W() === "air", (e) => e.absolute().right(-6).top(0).bottom(0).w(8).flex().items_center().child(image(B + "pijl.png").w(8).h(16).flex_none()));
+/** The picked cell in the rail: the see-through panel colour with an arrow to the list, or safety yellow. */
+export const MERK = () => (W() === "air" ? (licht() === "dag" ? "#ffffff6b" : "#0c1830a0") : "#F5B921");
+export const pijl = () => div().when(W() === "air", (e) => e.absolute().right(-8).top(0).bottom(0).w(8).flex().items_center().child(image(`${B}pijl-${licht() === "dag" ? "dag" : "nacht"}.png`).w(8).h(16).flex_none()));
 /** Status as a picture: working, needs you, done. Nothing when there is nothing. */
 export function teken(status, groot = 1, landnaam) {
   const air = W() === "air", l = landnaam ?? land(hier()?.id);

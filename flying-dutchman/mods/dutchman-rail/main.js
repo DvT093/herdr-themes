@@ -232,7 +232,7 @@ export default class Rail extends View {
     };
     const fromIndex = this.pressed === null ? -1 : spaces().findIndex((s) => s.id === this.pressed);
     return takesTab(div().id(`rail-${w.id}`), this, w, ME.mod).relative().w(54).h(48).flex_none().rounded(10).flex().items_center().justify_center().cursor_pointer()
-      .when(on, (el) => el.bg(MERK()).shadow_md().child(pijl()))
+      .when(on, (el) => el.bg(MERK()).when(W() !== "air", (x) => x.shadow_md()).child(pijl()))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       // Folded: the space whose tabs float beside the rail.
       .when(!on && narrow() && shared("rail.flyOpen") === w.id, (el) => el.bg(t.hover))
@@ -245,7 +245,7 @@ export default class Rail extends View {
         if (this.pressed !== null && this.over !== w.id) { this.over = w.id; cx.notify(); }
       })
       // A tab dragged from the list onto another space: an accent ring, as a drop target.
-      .when(this.dropOn === w.id, (el) => el.bg(MERK()).shadow_md())
+      .when(this.dropOn === w.id, (el) => el.bg(MERK()).when(W() !== "air", (x) => x.shadow_md()))
       .on_mouse_up("left", (_e, cx) => {
         const from = this.pressed, over = this.over;
         this.pressed = null; this.over = null;
@@ -281,7 +281,7 @@ export default class Rail extends View {
     const state = lampState(list);
     const n = list.filter((a) => a.status === state).length;
     const home = div().id("rail-agents").relative().size(46).flex_none().rounded(10).flex().items_center().justify_center().cursor_pointer()
-      .when(all, (el) => el.bg(MERK()).shadow_md().child(pijl()))
+      .when(all, (el) => el.bg(MERK()).when(W() !== "air", (x) => x.shadow_md()).child(pijl()))
       .when(!all, (el) => el.hover((s) => s.bg(t.hover)))
       .tooltip(state === "off" ? "All agents" : `All agents · ${n} ${LAMP[state][2]}`)
       .on_hover((h, cx) => { this.homeHover = h; cx.notify(); })
