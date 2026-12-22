@@ -11,7 +11,7 @@ export default class Pijp extends View {
     const pomp = links && linksonder() === leaf, pv = soort(nu()?.status), zee = ["nederland", "rusland"].includes(land(voor()));
     const b = (n, v, a) => div().absolute().size(22).child(image(`${B}bocht-${n}-${v}.png`).absolute().left(0).top(0).size(22)).when(v === "vol", (e) => e.child(golfBocht(n, f, a).left(0).top(0)));
     const r = div().id("pijp-" + kant).size_full().relative().overflow_hidden().on_size_change((s, cx) => { const h = maat(s.height); if (links && h !== G.hoog[leaf]) { G.hoog[leaf] = h; cx.notify(); } });
-    const buis = div().absolute().top(60).bottom(pomp ? 15 : 6).w(14).flex().flex_col().overflow_hidden().children(Array.from({ length: 50 }, () => image(`${B}pijp-v-${vol}.png`).w(14).h(40).flex_none()))
+    const buis = div().absolute().top(60).bottom(pomp ? 15 : 6).w(14).flex().flex_col().overflow_hidden().child(image(`${B}pijp-v-${vol}-lang.png`).w(14).h(1920).flex_none())
       .when(vol === "vol", (e) => e.child(links ? golfOp(f, (pomp ? 57 : 48) - H) : golfNeer(f, Wk + 18)));
     const dop = div().absolute().bottom(0).w(18).h(9).rounded(3).bg("#8d8f8c").border_1().border_color("#3b3b38");
     if (!links) return r.child(buis.right(0)).child(b("rb", vol, Wk - 7).right(0).top(40)).child(dop.right(-2));

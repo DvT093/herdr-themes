@@ -44,7 +44,7 @@ export function toestel(land, s, w) {
 const PER = 104;
 /** The rushing runway: the photo's own colors smeared out, with stripes flying by. x0 = where this piece starts. */
 /** Countries whose airport is painted (style B): their runway rushes by as three seamless strips, far slow and near fast. */
-const GESCHILDERD = ["brunei", "nederland"], STROOK = [["ver", 34, 0.72], ["mid", 32, 1], ["dichtbij", 28, 1.4]];
+const GESCHILDERD = ["brunei", "nederland", "engeland", "duitsland", "emiraten", "qatar", "japan", "rusland", "singapore"], STROOK = [["ver", 34, 0.72], ["mid", 32, 1], ["dichtbij", 28, 1.4]];
 function stroken(s, h, x0) {
   const tw = h * (2400 / 94), t = licht(), snel = Math.max(0, Math.min(1, ((s.v ?? 0) - 600) / 1400));
   let y = 0;

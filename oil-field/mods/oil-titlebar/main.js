@@ -18,7 +18,7 @@ const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
 // macOS traffic lights take the top row, except in full screen (split view).
 const lights = () => window()?.platform === "macos" && !window()?.fullscreen;
 // Folded = only the rail: 60px, or 76px under the traffic lights.
-const railWidth = () => (lights() ? 76 : 60);
+const railWidth = () => (lights() ? 88 : 72);
 const hidden = (id) => Boolean(find(layout(), id)?.hidden);
 
 // Fold to the rail (lists and Claude block hidden), or back to the width it had.
@@ -27,7 +27,7 @@ const hidden = (id) => Boolean(find(layout(), id)?.hidden);
 const railLayout = () => Boolean(find(layout(), "lists"));
 // Slide the sidebar's width (Herdr can't animate a layout size): ease-out, 220 ms.
 function slide(cx, from, to, done) {
-  const N = 12, D = 220;
+  const N = 8, D = 200; // minder stappen: elke stap tekent het hele venster opnieuw
   for (let i = 1; i <= N; i++) {
     cx.timer.after(Math.round((D * i) / N), () => {
       const p = i / N, e = 1 - Math.pow(1 - p, 3);

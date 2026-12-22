@@ -22,12 +22,12 @@ const pick = (child) => run("layout.select", { stack: "side-stack", child });
 const sideWidth = () => find(layout(), "sidebar")?.size?.px ?? 316;
 const narrow = () => sideWidth() < 160;
 const lights = () => window()?.platform === "macos" && !window()?.fullscreen;
-const railWidth = () => (lights() ? 76 : 60);
+const railWidth = () => (lights() ? 88 : 72);
 // Same as workspace-chrome's toggle (that one sits in the top row; under the
 // traffic lights the toggle is the rail's first cell, this one).
 // Slide the sidebar's width (Herdr can't animate a layout size): ease-out, 220 ms.
 function slide(cx, from, to, done) {
-  const N = 12, D = 220;
+  const N = 8, D = 200; // minder stappen: elke stap tekent het hele venster opnieuw
   for (let i = 1; i <= N; i++) {
     cx.timer.after(Math.round((D * i) / N), () => {
       const p = i / N, e = 1 - Math.pow(1 - p, 3);

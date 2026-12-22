@@ -58,7 +58,7 @@ export default class Kop extends View {
     if (air) {
       const huis = thuis(p), lnd = land(huis), merk = livery(huis), lucht = st === "working" || st === "blocked", [i, n] = kolom(), baan = n < 2 ? "06" : "01" + (n < 3 ? "LR" : "LCR")[Math.min(i, n < 3 ? 1 : 2)];
       // The aircraft flies at 46%, makes way for a long title and never reaches the gauge or the buttons. In a narrow pane the title gives in.
-      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(Math.max(ruimte * 0.46, naam.length * 6.9 + 64), ruimte - 112 - plek - (v === null ? 20 : 70)));
+      const ruimte = this.br ?? 800, links = Math.max(96, Math.min(naam.length * 6.9 + 64 + 18, ruimte - 112 - plek - (v === null ? 20 : 70))); // direct na de tab: lijnt op aan het begin van de baan, met de hele baan voor zich
       // The slanted left edge of the tab is drawn by the frame (kader.js), because it starts left of this header. A second pane in a split has no frame there, so it draws its own.
       const voor = pin || vooraan(p), pl = voor ? 7 : 12;
       const titel = h_flex().absolute().left(0).bottom(17).h(34).max_w(links).items_center()
@@ -81,7 +81,7 @@ export default class Kop extends View {
         .child(titel).child(rechts);
     }
     const vol = st && st !== "idle" ? "vol" : "leeg", stand = { working: "work", blocked: "wait", done: "done" }[st] ?? "idle";
-    return r.child(div().absolute().left(0).right(0).bottom(0).h(14).flex().flex_row().overflow_hidden().children(Array.from({ length: 60 }, () => image(`${B}pijp-h-${vol}.png`).w(40).h(14).flex_none())).when(vol === "vol", (e) => e.child(golfH(this.f ?? 0, 0))))
+    return r.child(div().absolute().left(0).right(0).bottom(0).h(14).flex().flex_row().overflow_hidden().child(image(`${B}pijp-h-${vol}-lang.png`).w(3072).h(14).flex_none()).when(vol === "vol", (e) => e.child(golfH(this.f ?? 0, 0))))
       .child(image(B + "flens-h.png").absolute().left(26).bottom(-3).w(12).h(20)).child(image(B + "flens-h.png").absolute().right(26).bottom(-3).w(12).h(20))
       .child(h_flex().absolute().left(6).top(5).gap(10).h(36).items_end()
         .child(div().h(27).px(11).mb(5).max_w(300).flex().items_center().rounded(6).when(aan, (e) => e.bg("#ffffff").shadow_sm()).child(div().truncate().text_size(13).font_weight(aan ? 700 : 600).text_color(aan ? "#2b2926" : t.foreground).child(naam)))

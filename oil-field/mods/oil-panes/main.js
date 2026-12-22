@@ -244,7 +244,8 @@ export default class TabPins extends View {
     if (p.up) { this.release(p.x, p.y); return; }
     // No button held: the release was missed (a click, or let go outside the window).
     // End the drag without dropping, so no tab hangs on the pointer.
-    if (!p.btn) { this.cancel(); return; }
+    // When a zone was showing, the user let go over it: place the tab there instead of making them drag again.
+    if (!p.btn) { const z = shared("pins.zone"); if (this.layer && z) this.release(p.x, p.y, z); else this.cancel(); return; }
     this.move(p.x, p.y);
   }
   // One see-through layer over the window draws the drop zone and a label with the
@@ -265,12 +266,12 @@ export default class TabPins extends View {
     setShared("pins.drag", null);
     setShared("pins.ptr", null);
   }
-  release(x, y) {
+  release(x, y, gemist) {
     const drag = shared("pins.drag");
     // A click (no real move) never drops.
     // A click in a list while nothing is open: show that tab, also when it was the active one.
     if (!this.layer && this.emptyTab !== undefined && !drag?.leaf) this.reveal();
-    const zone = drag && this.layer ? zoneAt(x, y, this.leaves(), drag) : null;
+    const zone = drag && this.layer ? (gemist ?? zoneAt(x, y, this.leaves(), drag)) : null;
     this.showZone(null);
     if (this.layer) { closeOverlay(this.layer); this.layer = null; }
     this.start = null;

@@ -442,7 +442,7 @@ export default class Agents extends View {
         // Chat first (what you look for), its space after it in grey.
         .child(h_flex().flex_1().min_w(0).gap(6).items_center()
           .child(div().flex_1().min_w(0).truncate().text_color(idle ? t.muted : t.foreground).child(full && more ? more : name))
-          .when(full && Boolean(more) && (this.width ?? Infinity) >= 360, el => el.child(div().flex_none().max_w(110).truncate().text_color(t.dim).child(a.space_name || ""))))
+          .when(full && Boolean(more) && !(shared("space.emoji") ?? {})[a.space] && (this.width ?? Infinity) >= 360, el => el.child(div().flex_none().max_w(110).truncate().text_color(t.dim).child(a.space_name || ""))))
         .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
         .when(this.hovered === a.address, el => el.child(pin))

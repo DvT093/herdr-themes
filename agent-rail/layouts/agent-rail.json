@@ -1,5 +1,4 @@
 {
- "title": "Agent Rail",
  "id": "root",
  "type": "row",
  "children": [
@@ -59,7 +58,7 @@
            }
           }
          ],
-         "active": "agents",
+         "active": "space-tabs",
          "size": {
           "weight": 1
          }
@@ -71,7 +70,7 @@
           "mod": "agentrail-usage"
          },
          "size": {
-          "weight": 1
+          "px": 42
          },
          "min": 30
         }
@@ -267,6 +266,7 @@
    "resizable": false
   }
  ],
+ "title": "Agent Rail",
  "background": "canvas",
  "theme": {
   "light": "paper",

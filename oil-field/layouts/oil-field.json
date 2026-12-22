@@ -60,7 +60,7 @@
            }
           }
          ],
-         "active": "agents",
+         "active": "space-tabs",
          "size": {
           "weight": 1
          }

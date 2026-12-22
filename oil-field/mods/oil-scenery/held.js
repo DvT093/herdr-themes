@@ -105,18 +105,18 @@ export default class Held extends View {
     // Folded, the pump is small but the pipe keeps its size, so the pump stands a little higher.
     const grond = smal ? 54 : 24, buisx = Math.min(this.breed - 15, zee ? (VEL[l][0] - 46 + 0.79 * VEL[l][2]) * k : smal ? 31 : 53 * k + 19), kraan = grond + 64 * k, water = grond + (230 - VEL[l][1] - VEL[l][3]) * k + 6;
     const putx = buisx - 8, py = 34, begin = 44.5 - (G.hoog[linksonder()] ?? 0) - (this.breed - putx - 15), onder = py + 22;
-    const buis = (van, tot) => div().absolute().left(buisx - 7).bottom(van).w(14).h(Math.max(0, tot - van)).flex().flex_col().overflow_hidden().children(Array.from({ length: Math.ceil(Math.max(0, tot - van) / 40) }, () => image(`${B}pijp-v-${vol}.png`).w(14).h(40).flex_none())).when(vol === "vol", (x) => x.child(golfNeer(f, begin - 19.5 - (tot - onder))));
+    const buis = (van, tot) => div().absolute().left(buisx - 7).bottom(van).w(14).h(Math.max(0, tot - van)).flex().flex_col().overflow_hidden().child(image(`${B}pijp-v-${vol}-lang.png`).w(14).h(1920).flex_none()).when(vol === "vol", (x) => x.child(golfNeer(f, begin - 19.5 - (tot - onder))));
     const put = (l === "oman" ? 40.7 : 40) * k, voet = grond + 54 * k;
     const bocht = (n, a, ff = f) => div().absolute().size(22).child(image(`${B}bocht-${n}-${vol}.png`).absolute().left(0).top(0).size(22)).when(vol === "vol", (q) => q.child(golfBocht(n, ff, a).left(0).top(0)));
     // What lies under water shimmers through it.
     const leiding = () => div().absolute().inset_0().opacity(zee ? 0.5 : 1)
-      .child(div().absolute().left(putx + 15).right(0).bottom(py).h(14).flex().flex_row().overflow_hidden().children(Array.from({ length: 12 }, () => image(`${B}pijp-h-${vol}.png`).w(40).h(14).flex_none())).when(vol === "vol", (q) => q.child(golfH(f, begin))))
+      .child(div().absolute().left(putx + 15).right(0).bottom(py).h(14).flex().flex_row().overflow_hidden().child(image(`${B}pijp-h-${vol}-lang.png`).w(3072).h(14).flex_none()).when(vol === "vol", (q) => q.child(golfH(f, begin))))
       .child(buis(onder, zee ? water : kraan - 15)).child(bocht("lo", begin - 19.5).left(putx - 7).bottom(py)).child(image(B + "flens-h.png").absolute().left(putx + (smal ? 400 : 60)).bottom(py - 3).w(12).h(20));
     const tee = begin - 19.5 - (kraan - 15 - onder) - 27;
     return vak.when(zee, (e) => e.child(leiding()))
       .when(l === "nederland", (e) => e.child(buis(water, grond + (230 - VEL[l][1] - 0.67 * VEL[l][3]) * k)).child(image(B + "flens-v.png").absolute().left(buisx - 7.5).bottom(water + 22 * k).w(15).h(12)).child(div().absolute().left(buisx - 11).bottom(water - 2).w(22).h(3).rounded(2).bg("#ffffff59")))
       .child(stand(l, this.i ?? 0, k).absolute().left((VEL[l][0] - 46) * k).bottom(grond + (230 - VEL[l][1] - VEL[l][3]) * k))
-      .when(!zee, (e) => e.child(div().absolute().left(put - 7).bottom(0).w(14).h(voet).opacity(0.75).flex().flex_col().overflow_hidden().children([0, 1, 2].map(() => image(`${B}pijp-v-${vol}.png`).w(14).h(40).flex_none())).when(vol === "vol", (x) => x.child(golfOp(f, tee - 30 - voet)))).child(image(B + "flens-v.png").absolute().left(put - 7.5).bottom(voet - 6).w(15).h(12)).child(leiding()).child(bocht("rb", tee).left(buisx - 15).bottom(kraan - 15)).child(image(B + "flens-h.png").absolute().left(buisx - 19).bottom(kraan - 10).w(12).h(20)))
+      .when(!zee, (e) => e.child(div().absolute().left(put - 7).bottom(0).w(14).h(voet).opacity(0.75).flex().flex_col().overflow_hidden().child(image(`${B}pijp-v-${vol}-lang.png`).w(14).h(1920).flex_none()).when(vol === "vol", (x) => x.child(golfOp(f, tee - 30 - voet)))).child(image(B + "flens-v.png").absolute().left(put - 7.5).bottom(voet - 6).w(15).h(12)).child(leiding()).child(bocht("rb", tee).left(buisx - 15).bottom(kraan - 15)).child(image(B + "flens-h.png").absolute().left(buisx - 19).bottom(kraan - 10).w(12).h(20)))
       .when(!zee, (e) => e.child(div().absolute().left(229 * k).bottom(grond + 53 * k).w(Math.max(2, 5 * k)).h(118 * k).rounded(2).bg("#b9bcb9").border_1().border_color("#6d6e6b")))
       .when(st === "blocked", (e) => e.child(stand("vlam", this.v ?? 0, VK).absolute().left((zee ? 177 : 201) * k + VEL.vlam[0] * VK).bottom(grond + (zee ? 160 : 168) * k + (VH - VEL.vlam[1] - VEL.vlam[3]) * VK)))
       .child(knop);
